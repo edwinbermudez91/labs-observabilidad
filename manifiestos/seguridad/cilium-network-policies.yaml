@@ -1,0 +1,137 @@
+# ==============================================================================
+# POLÍTICAS DE RED DE CILIUM (eBPF POWERED) PARA EL NAMESPACE 'monitoring'
+# ==============================================================================
+
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: monitoring
+spec:
+  description: "Establece un modelo Zero-Trust, denegando todo el tráfico entrante y saliente por defecto."
+  endpointSelector:
+    matchLabels: {} # Selecciona todos los pods en el namespace 'monitoring'
+  ingress:
+  - {} # Sin reglas => Denegar todo el Ingress
+  egress:
+  - {} # Sin reglas => Denegar todo el Egress
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-gateway-to-web-uis
+  namespace: monitoring
+spec:
+  description: "Permite que los proxies de Envoy creados por Cilium Gateway API envíen tráfico a las UIs de Prometheus y Grafana."
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: monitoring-stack
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        # Cilium etiqueta automáticamente los pods de Envoy correspondientes a la Gateway
+        cilium.io/gateway-name: monitoring-gateway
+    toPorts:
+    - ports:
+      - port: "9090"
+        protocol: TCP # Puerto de Prometheus
+      - port: "80"
+        protocol: TCP # Puerto de Grafana
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-internal-scraping
+  namespace: monitoring
+spec:
+  description: "Permite a Prometheus realizar raspado (scrape) de métricas de sí mismo y de exportadores."
+  endpointSelector:
+    matchLabels:
+      # Pods que necesitan recibir raspados
+      app.kubernetes.io/name: prometheus
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        prometheus: prometheus-stack-kube-prom-prometheus # Pods del servidor Prometheus
+    toPorts:
+    - ports:
+      - port: "9090"
+        protocol: TCP
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-grafana-queries
+  namespace: monitoring
+spec:
+  description: "Permite a Grafana realizar consultas PromQL contra la API de Prometheus."
+  endpointSelector:
+    matchLabels:
+      prometheus: prometheus-stack-kube-prom-prometheus
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app.kubernetes.io/name: grafana
+    toPorts:
+    - ports:
+      - port: "9090"
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        app.kubernetes.io/name: grafana
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-prometheus-alerts
+  namespace: monitoring
+spec:
+  description: "Permite a Prometheus enviar eventos de alerta al pod de Alertmanager."
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alertmanager
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        prometheus: prometheus-stack-kube-prom-prometheus
+    toPorts:
+    - ports:
+      - port: "9093"
+        protocol: TCP
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-kubernetes-api-egress
+  namespace: monitoring
+spec:
+  description: "Permite a Prometheus y kube-state-metrics comunicarse con el API Server de Kubernetes para el descubrimiento de servicios."
+  endpointSelector:
+    matchLabels:
+      io.prometheus.member-of: prometheus-stack-kube-prom-prometheus
+  egress:
+  - toEntities:
+    - kube-apiserver # Entidad especial de Cilium que mapea dinámicamente las IPs del API Server
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: monitoring
+spec:
+  description: "Permite la resolución DNS interna (CoreDNS) para todos los componentes de monitoreo."
+  endpointSelector:
+    matchLabels: {} # Todos los pods en el namespace
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        "k8s:k8s-app": kube-dns
+      toNamespace: kube-system
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: UDP
+      rules:
+        dns:
+        - matchPattern: "*" # Permite resolver cualquier dominio interno/externo

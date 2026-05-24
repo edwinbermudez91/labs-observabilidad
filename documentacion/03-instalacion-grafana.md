@@ -1,0 +1,89 @@
+# 03. Instalación, Aprovisionamiento y Tableros en Grafana
+
+Esta guía se centra en **Grafana**, la capa de visualización interactiva y análisis de datos de nuestra pila de observabilidad. Explicaremos cómo funciona el aprovisionamiento automático "como código" (GitOps), la estructura del servidor y las directrices de seguridad para producción.
+
+---
+
+## 1. Funcionamiento e Integración en la Pila
+
+Grafana se instala como parte integrada del chart `kube-prometheus-stack` (como un sub-chart). Esto permite que el operador configure automáticamente a **Prometheus como origen de datos predeterminado** nada más arrancar, eliminando la necesidad de configuraciones manuales en la interfaz gráfica.
+
+### Flujo de Integración
+```text
+  [ Prometheus Server ]
+          ▲
+          │ (1. Consultas PromQL vía API)
+  [ Grafana Server Pod ]
+     ├── [ Contenedor Grafana ] ◄── (3. Renderiza Tableros)
+     └── [ Contenedor Sidecar ] ◄── (2. Detecta ConfigMaps con Dashboards)
+```
+
+---
+
+## 2. Aprovisionamiento "Como Código" (GitOps)
+
+Una mala práctica habitual es crear o importar dashboards directamente en la interfaz de Grafana. Si el pod de Grafana se elimina o el almacenamiento se corrompe, todos los cambios manuales se pierden.
+
+Para evitar esto, implementamos un enfoque GitOps utilizando un **Sidecar de Kubernetes** (`kiwigrid/k8s-sidecar`):
+1. El sidecar corre como un contenedor secundario dentro del Pod de Grafana.
+2. Escucha continuamente el API de Kubernetes buscando `ConfigMaps` en el namespace `monitoring` que contengan la etiqueta:
+   ```yaml
+   labels:
+     grafana_dashboard: "1"
+   ```
+3. Cuando detecta un ConfigMap con esa etiqueta, extrae el archivo JSON del dashboard y lo inyecta dinámicamente en el directorio de trabajo de Grafana (`/var/lib/grafana/dashboards`).
+4. Grafana recarga el tablero automáticamente **sin necesidad de reiniciar**.
+
+### Ejemplo de ConfigMap para un Dashboard
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mi-dashboard-personalizado
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  mi-dashboard.json: |
+    {
+      "annotations": {},
+      "editable": false,
+      "title": "Tablero de Producción",
+      ...
+    }
+```
+
+---
+
+## 3. Mejores Prácticas de Seguridad en Grafana
+
+Para garantizar que el despliegue en `labs.iximuiz` sea seguro, aplicamos los siguientes estándares:
+
+### A. Ejecución No Privilegiada (Non-Root)
+Grafana está configurado para ejecutarse bajo el identificador de usuario `472` (usuario `grafana` por defecto en su imagen oficial) y grupo `472`.
+* **Security Context**:
+  ```yaml
+  securityContext:
+    runAsUser: 472
+    runAsGroup: 472
+    fsGroup: 472
+  ```
+  Esto previene que si un atacante logra comprometer el contenedor de Grafana, tenga acceso de root al nodo subyacente.
+
+### B. Gestión de Credenciales de Administrador
+* Nunca se debe mantener la contraseña por defecto (`admin/admin` o `admin/prom-operator`).
+* En nuestro archivo de configuración `values.yaml`, definiremos una referencia a un Secret de Kubernetes para inyectar de forma segura la contraseña del administrador, evitando texto plano en Git.
+
+### C. Almacenamiento Persistente para Sesiones y Preferencias
+Aunque los dashboards se carguen como código, los usuarios pueden crear alertas en Grafana, guardar configuraciones de perfil o añadir anotaciones.
+* Habilitamos persistencia en el volumen `/var/lib/grafana` utilizando un reclamo de volumen persistente (`PVC`) de forma que estos datos de estado sobrevivan a las actualizaciones de la pila de monitoreo.
+
+---
+
+## 4. Tableros Estándar Incluidos por Defecto
+
+Nuestra instalación de `kube-prometheus-stack` viene preconfigurada con un conjunto excelente de tableros listos para usar, que cubren:
+* **Kubernetes / Compute Resources / Namespace (Workloads)**: Monitoreo de uso de CPU y memoria a nivel de contenedores y pods por namespace.
+* **CoreDNS**: Salud y tiempos de respuesta de las resoluciones DNS internas.
+* **Kubernetes / API Server**: Tiempos de latencia y volumen de peticiones al API de Kubernetes.
+* **Nodes**: Métricas detalladas del hardware del nodo (gracias al node-exporter).

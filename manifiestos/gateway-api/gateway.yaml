@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: monitoring-gateway
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: monitoring-stack
+spec:
+  # Utiliza la clase de Gateway provista por el CNI de Cilium
+  gatewayClassName: cilium
+  
+  listeners:
+  - name: http-listener
+    port: 80
+    protocol: HTTP
+    # Limitamos que solo rutas en este namespace de monitoreo se conecten al listener (Mejor Práctica)
+    allowedRoutes:
+      namespaces:
+        from: Same

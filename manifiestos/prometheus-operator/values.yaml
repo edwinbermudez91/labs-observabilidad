@@ -1,0 +1,177 @@
+# ==============================================================================
+# VALORES DE HELM OPTIMIZADOS PARA KUBE-PROMETHEUS-STACK (PRODUCTION READY)
+# Cluster: labs.iximuiz | CNI: Cilium | Exposición: Gateway API
+# ==============================================================================
+
+# Configuraciones globales de la pila
+global:
+  rbac:
+    create: true
+  imagePullSecrets: []
+
+# ------------------------------------------------------------------------------
+# 1. PROMETHEUS SERVER SPECIFICATION
+# ------------------------------------------------------------------------------
+prometheus:
+  enabled: true
+  
+  # Deshabilitar la creación de un Ingress clásico (usaremos Gateway API)
+  ingress:
+    enabled: false
+
+  prometheusSpec:
+    # Intervalos de recolección y evaluación global de métricas
+    scrapeInterval: "30s"
+    evaluationInterval: "30s"
+    
+    # Políticas de retención de la base de datos de series temporales (TSDB)
+    retention: "15d"
+    retentionSize: "16GB" # Protección para no saturar el disco (ajustar al 80% del PVC)
+
+    # Políticas de Seguridad: Ejecución estrictamente no-root
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+      fsGroup: 2000
+
+    # Límites de Recursos para evitar reinicios por falta de memoria (OOMKilled)
+    resources:
+      requests:
+        cpu: "250m"
+        memory: "1Gi"
+      limits:
+        cpu: "1000m"
+        memory: "2Gi"
+
+    # Almacenamiento Persistente mediante reclamación de volumen dinámico (StatefulSet PVC)
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          # Para labs.iximuiz, especifica un StorageClass válido (ej: standard, local-path, gp3)
+          # Si se deja en blanco o se comenta, Kubernetes utilizará el StorageClass por defecto
+          # storageClassName: "local-path"
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: "20Gi"
+
+# ------------------------------------------------------------------------------
+# 2. GRAFANA CONFIGURATION (Visualización)
+# ------------------------------------------------------------------------------
+grafana:
+  enabled: true
+  
+  # Deshabilitar Ingress tradicional
+  ingress:
+    enabled: false
+
+  # Políticas de Seguridad de Grafana (Usuario oficial de Grafana ID: 472)
+  securityContext:
+    runAsUser: 472
+    runAsGroup: 472
+    fsGroup: 472
+
+  # Límites de Recursos para el pod de Grafana
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+  # Persistencia para guardar configuraciones del sistema, tableros y sesiones
+  persistence:
+    enabled: true
+    # storageClassName: "local-path"
+    accessModes: ["ReadWriteOnce"]
+    size: "5Gi"
+
+  # Aprovisionamiento dinámico como código (GitOps) usando Sidecars
+  sidecar:
+    dashboards:
+      enabled: true
+      # Busca ConfigMaps etiquetados con grafana_dashboard=1 en todo el cluster
+      label: "grafana_dashboard"
+      labelValue: "1"
+      searchNamespace: "monitoring"
+      multicluster: false
+      provider:
+        allowUiUpdates: false # Forzar GitOps: Tableros de ConfigMaps no editables desde la UI
+    datasources:
+      enabled: true
+      # Busca ConfigMaps de fuentes de datos etiquetadas con grafana_datasource=1
+      label: "grafana_datasource"
+      labelValue: "1"
+      searchNamespace: "monitoring"
+
+# ------------------------------------------------------------------------------
+# 3. ALERTMANAGER SPECIFICATION (Gestión de Alertas)
+# ------------------------------------------------------------------------------
+alertmanager:
+  enabled: true
+  
+  # Deshabilitar Ingress tradicional
+  ingress:
+    enabled: false
+
+  alertmanagerSpec:
+    # Políticas de Seguridad
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+      fsGroup: 2000
+
+    # Recursos asignados
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "200m"
+        memory: "128Mi"
+
+    # Almacenamiento Persistente para Alertmanager (Mantiene silencios e histórico de alertas)
+    storage:
+      volumeClaimTemplate:
+        spec:
+          # storageClassName: "local-path"
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: "2Gi"
+
+# ------------------------------------------------------------------------------
+# 4. EXPORTADORES A NIVEL DE NODO Y ESTADO DEL CLUSTER
+# ------------------------------------------------------------------------------
+
+# kube-state-metrics: Traduce el estado del API Server a métricas de Prometheus
+kube-state-metrics:
+  enabled: true
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "200m"
+      memory: "256Mi"
+
+# prometheus-node-exporter: Recolecta métricas del kernel y hardware del nodo
+prometheus-node-exporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "150m"
+      memory: "128Mi"
+  # Ejecución segura
+  containerSecurityContext:
+    readOnlyRootFilesystem: true
+
+# Desactivar componentes obsoletos o innecesarios para reducir el ruido
+kubeProxy:
+  enabled: false # En clusters con Cilium eBPF, kube-proxy suele estar deshabilitado o reemplazado
