@@ -50,7 +50,7 @@ prometheus:
         spec:
           # Para labs.iximuiz, especifica un StorageClass válido (ej: standard, local-path, gp3)
           # Si se deja en blanco o se comenta, Kubernetes utilizará el StorageClass por defecto
-          # storageClassName: "local-path"
+          storageClassName: "localhost"
           accessModes: ["ReadWriteOnce"]
           resources:
             requests:
@@ -84,7 +84,7 @@ grafana:
   # Persistencia para guardar configuraciones del sistema, tableros y sesiones
   persistence:
     enabled: true
-    # storageClassName: "local-path"
+    storageClassName: "localhost"
     accessModes: ["ReadWriteOnce"]
     size: "5Gi"
 
@@ -96,7 +96,6 @@ grafana:
       label: "grafana_dashboard"
       labelValue: "1"
       searchNamespace: "monitoring"
-      multicluster: false
       provider:
         allowUiUpdates: false # Forzar GitOps: Tableros de ConfigMaps no editables desde la UI
     datasources:
@@ -137,7 +136,7 @@ alertmanager:
     storage:
       volumeClaimTemplate:
         spec:
-          # storageClassName: "local-path"
+          storageClassName: "localhost"
           accessModes: ["ReadWriteOnce"]
           resources:
             requests:
