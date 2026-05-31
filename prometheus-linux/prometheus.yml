@@ -1,0 +1,66 @@
+# ==============================================================================
+# Archivo de Configuración de Producción para Prometheus en Servidor Linux
+# ==============================================================================
+# Documentación Oficial: https://prometheus.io/docs/prometheus/latest/configuration/configuration/
+# ==============================================================================
+
+# 1. Configuración Global
+global:
+  scrape_interval:     15s # Frecuencia con la que se extraen las métricas. (Default: 1m)
+  evaluation_interval: 15s # Frecuencia con la que se evalúan las reglas de alerta y registro. (Default: 1m)
+  scrape_timeout:      10s # Tiempo límite de espera para una respuesta HTTP de scrape. (Default: 10s)
+
+  # Etiquetas externas agregadas a todas las series temporales que salen de este servidor
+  # (Útil si se integra con Thanos, Cortex o Prometheus federados en la nube)
+  external_labels:
+    environment: 'production'
+    datacenter: 'linux-server-onprem'
+    monitor: 'master-prometheus'
+
+# 2. Configuración de Reglas (Alerting & Recording Rules)
+rule_files:
+  # - "alert_rules.yml"
+  # - "recording_rules.yml"
+
+# 3. Configuración del Servidor Alertmanager (Opcional - Descomentar si se usa)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#           # - "localhost:9093"
+
+# 4. Configuraciones de Raspado (Scraping)
+# Un "scrape_config" define un conjunto de objetivos y parámetros sobre cómo monitorearlos.
+scrape_configs:
+
+  # ----------------------------------------------------------------------------
+  # Tarea 1: Auto-monitoreo de Prometheus
+  # ----------------------------------------------------------------------------
+  - job_name: 'prometheus'
+    # Se puede sobrescribir el intervalo global para tareas específicas
+    scrape_interval: 5s
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # ----------------------------------------------------------------------------
+  # Tarea 2: Monitoreo de Recursos del Servidor Linux Local (CPU, RAM, Red, etc.)
+  # ----------------------------------------------------------------------------
+  - job_name: 'node_exporter'
+    # Node Exporter expone métricas sobre el hardware y el kernel del sistema operativo
+    static_configs:
+      - targets: ['localhost:9100']
+    
+    # Ejemplo de renombrado de etiquetas (relabeling) para enriquecer datos
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'linux-master-node'
+
+  # ----------------------------------------------------------------------------
+  # Tarea 3 (Ejemplo): Monitoreo de un Servicio de Terceros (e.g. MySQL Exporter)
+  # ----------------------------------------------------------------------------
+  # - job_name: 'mysql_exporter'
+  #   static_configs:
+  #     - targets: ['localhost:9104']
+  #     - labels:
+  #         database: 'production-main'
