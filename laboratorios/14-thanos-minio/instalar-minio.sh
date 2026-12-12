@@ -16,6 +16,8 @@ printf 'type: S3\nconfig:\n  bucket: thanos\n  endpoint: lab14-minio.monitoring.
 
 kubectl apply -f minio.yaml
 kubectl -n monitoring rollout status deployment/lab14-minio --timeout=180s
+# Las variables se expanden dentro del contenedor MinIO.
+# shellcheck disable=SC2016
 kubectl -n monitoring exec deployment/lab14-minio -- sh -ec '
   mc alias set lab14 http://127.0.0.1:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
   mc mb --ignore-existing lab14/thanos
