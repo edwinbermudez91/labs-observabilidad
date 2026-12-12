@@ -1,6 +1,6 @@
 # ==============================================================================
 # VALORES DE HELM OPTIMIZADOS PARA KUBE-PROMETHEUS-STACK (PRODUCTION READY)
-# Cluster: labs.iximuiz | CNI: Cilium | Exposición: Gateway API
+# Cluster: labs.iximiuz | CNI: Cilium | Exposición: Gateway API
 # ==============================================================================
 
 # Configuraciones globales de la pila
@@ -48,8 +48,8 @@ prometheus:
     storageSpec:
       volumeClaimTemplate:
         spec:
-          # Para labs.iximuiz, especifica un StorageClass válido (ej: standard, local-path, gp3)
-          # Si se deja en blanco o se comenta, Kubernetes utilizará el StorageClass por defecto
+          # Usa el StorageClass 'localhost' provisto por manifiestos/prometheus-operator/localhost-storage.yaml
+          # (En la nube o Kind con Rancher puedes cambiarlo a 'local-path', 'standard' o 'gp3')
           storageClassName: "localhost"
           accessModes: ["ReadWriteOnce"]
           resources:
@@ -171,6 +171,12 @@ prometheus-node-exporter:
   containerSecurityContext:
     readOnlyRootFilesystem: true
 
-# Desactivar componentes obsoletos o innecesarios para reducir el ruido
+# Desactivar componentes internos inaccesibles en playgrounds / Kind o reemplazados por Cilium eBPF
 kubeProxy:
-  enabled: false # En clusters con Cilium eBPF, kube-proxy suele estar deshabilitado o reemplazado
+  enabled: false # En clusters con Cilium eBPF (kube-proxy replacement), kube-proxy está deshabilitado
+kubeControllerManager:
+  enabled: false # Escucha en 127.0.0.1 en entornos de laboratorio; evita falsos targets DOWN
+kubeScheduler:
+  enabled: false # Escucha en 127.0.0.1 en entornos de laboratorio; evita falsos targets DOWN
+kubeEtcd:
+  enabled: false # Requiere certificados mTLS del control-plane; habilitar solo si expones métricas de etcd

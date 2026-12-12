@@ -8,46 +8,47 @@ Este directorio contiene los recursos y scripts necesarios para desplegar **Prom
 
 Para comprender el flujo de métricas, es fundamental analizar la arquitectura de Prometheus. A diferencia de otros sistemas de monitoreo clásicos que son basados en *push* (los agentes envían datos a un servidor central), Prometheus funciona mediante un modelo **basado en pull** (el servidor extrae las métricas directamente de los objetivos).
 
-### Diagrama Arquitectónico
+### Diagrama Arquitectónico (Regla Memorable: *Descubrir → Extraer → Guardar → Consultar/Alertar*)
+
+> 🧠 **Cómo recordarlo en 10 segundos:** En Prometheus **nadie empuja métricas al servidor** (salvo jobs efímeros vía Pushgateway). **Prometheus siempre inicia la llamada `HTTP GET /metrics`** hacia cada objetivo.
 
 ```mermaid
-graph TD
+flowchart LR
     classDef target fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
     classDef server fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
     classDef alert fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c;
-    classDef client fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#4a148c;
+    classDef client fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1;
 
-    %% Nodos
-    subgraph Targets ["Objetivos de Monitoreo (Scrape Targets)"]
-        NE[Node Exporter <br>Puerto 9100]:::target
-        APP[App Métricas / Exporters <br>Puerto /metrics]:::target
-        PGW[Pushgateway <br>Monitoreo de tareas cortas]:::target
+    subgraph PromServer ["⚙️ Servidor Linux (systemd non-root)"]
+        SD["1️⃣ Service Discovery - prometheus.yml"]:::server
+        RET["2️⃣ Motor Pull - HTTP GET"]:::server
+        TSDB[("3️⃣ Base TSDB - /var/lib/prometheus")]:::server
+        API["4️⃣ API HTTP y PromQL - :9090"]:::server
+
+        SD -->|"Lista de IPs:Puertos"| RET
+        RET -->|"Escribe bloques 2h"| TSDB
+        API <-->|"Lee series"| TSDB
     end
 
-    subgraph PromServer ["Prometheus Server (Linux Host)"]
-        SD[Servicio de Descubrimiento <br>Service Discovery]:::server
-        RET[Motor de Recuperación <br>Retrieval / Scraping]:::server
-        TSDB[TSDB <br>Time Series Database]:::server
-        API[Servidor HTTP / API PromQL]:::server
+    subgraph Targets ["🎯 Objetivos Expuestos (/metrics)"]
+        NE["🐧 Node Exporter - :9100/metrics"]:::target
+        APP["📦 Apps y Exporters - :xxxx/metrics"]:::target
+        PGW["⏱️ Pushgateway - :9091/metrics"]:::target
     end
 
-    AM[Alertmanager <br>Gestión de Alertas]:::alert
-    GRAF[Grafana <br>Visualización de Tableros]:::client
-    DEV[DevOps / SRE]:::client
+    subgraph Salidas ["📊 Visualización y Respuesta"]
+        GRAF["📈 Grafana - Dashboard ID 1860"]:::client
+        AM["🚨 Alertmanager - :9093"]:::alert
+        NOTIF["💬 Slack / Email / Webhook"]:::alert
+    end
 
-    %% Relaciones
-    NE -->|Pull HTTP:9100/metrics| RET
-    APP -->|Pull HTTP:xxxx/metrics| RET
-    PGW -->|Pull HTTP:9091/metrics| RET
-    
-    SD -->|Detecta Direcciones IP/Puertos| RET
-    RET -->|Guarda Datos en Disco| TSDB
-    API -->|Consulta TSDB| TSDB
-    
-    API -->|Envía Alertas evaluadas| AM
-    GRAF -->|Consulta PromQL| API
-    DEV -->|Accede a Tableros| GRAF
-    AM -->|Notifica: Slack, Email, PagerDuty| Notif[Canales de Alerta]:::alert
+    RET -->|"HTTP GET :9100/metrics"| NE
+    RET -->|"HTTP GET /metrics"| APP
+    RET -->|"HTTP GET :9091/metrics"| PGW
+
+    GRAF -->|"5️⃣ Consulta PromQL"| API
+    API -->|"6️⃣ Dispara Alerta"| AM
+    AM -->|"Notifica"| NOTIF
 ```
 
 ### Componentes Core del Sistema
@@ -70,7 +71,7 @@ graph TD
 
 ## 2. Instalación Paso a Paso en Linux
 
-El script adjunto [install.sh](file:///Users/ehbc/Labs/repos/labs-observabilidad/prometheus-linux/install.sh) automatiza por completo este proceso en distribuciones basadas en **Debian/Ubuntu** y **RHEL/Rocky Linux/CentOS**.
+El script adjunto [install.sh](./install.sh) automatiza por completo este proceso en distribuciones basadas en **Debian/Ubuntu** y **RHEL/Rocky Linux/CentOS**, copiando automáticamente el archivo [prometheus.yml](./prometheus.yml) del repositorio y validando su sintaxis con `promtool check config` antes de arrancar `systemd`.
 
 ### Qué hace el Script de Instalación Automatizada
 1. **Detección de Arquitectura**: Identifica si el procesador es `amd64` (x86_64) o `arm64` (aarch64) para descargar los binarios oficiales correspondientes de forma transparente.
@@ -96,7 +97,7 @@ El script adjunto [install.sh](file:///Users/ehbc/Labs/repos/labs-observabilidad
 * Herramientas básicas instaladas: `curl`, `tar`.
 
 ### Paso 1: Clonar/Copiar el script a tu servidor
-Puedes copiar el archivo [install.sh](file:///Users/ehbc/Labs/repos/labs-observabilidad/prometheus-linux/install.sh) y el archivo de configuración [prometheus.yml](file:///Users/ehbc/Labs/repos/labs-observabilidad/prometheus-linux/prometheus.yml) a tu servidor Linux.
+Puedes clonar el repositorio o copiar el archivo [install.sh](./install.sh) junto con [prometheus.yml](./prometheus.yml) a tu servidor Linux.
 
 ### Paso 2: Otorgar Permisos de Ejecución y Correr el Script
 Ejecuta los siguientes comandos en tu terminal de Linux:

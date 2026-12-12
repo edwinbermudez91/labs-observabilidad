@@ -1,6 +1,14 @@
 # ==============================================================================
 # POLÍTICAS DE RED DE CILIUM (eBPF POWERED) PARA EL NAMESPACE 'monitoring'
 # ==============================================================================
+# Modelo Zero-Trust:
+# 1. Bloqueo por defecto (Ingress + Egress) en todo el namespace 'monitoring'.
+# 2. Apertura explícita por identidad (labels reales de kube-prometheus-stack) y puertos de Pod:
+#    - Cilium Gateway Envoy (entidad 'ingress') -> Prometheus (:9090) y Grafana (:3000)
+#    - Grafana -> Prometheus (:9090)
+#    - Prometheus -> Exporters (:9100 host, :8080 KSM, :10250 Kubelet), Alertmanager (:9093) y API Server
+#    - Todos los Pods -> CoreDNS (:53 UDP/TCP)
+# ==============================================================================
 
 apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
@@ -8,93 +16,159 @@ metadata:
   name: default-deny-all
   namespace: monitoring
 spec:
-  description: "Establece un modelo Zero-Trust, denegando todo el tráfico entrante y saliente por defecto."
+  description: "Establece un modelo Zero-Trust denegando todo tráfico entrante y saliente no autorizado."
   endpointSelector:
-    matchLabels: {} # Selecciona todos los pods en el namespace 'monitoring'
+    matchLabels: {}
   ingress:
-  - {} # Sin reglas => Denegar todo el Ingress
+  - {}
   egress:
-  - {} # Sin reglas => Denegar todo el Egress
+  - {}
 ---
 apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
 metadata:
-  name: allow-gateway-to-web-uis
+  name: allow-gateway-to-prometheus
   namespace: monitoring
 spec:
-  description: "Permite que los proxies de Envoy creados por Cilium Gateway API envíen tráfico a las UIs de Prometheus y Grafana."
+  description: "Permite que Envoy (Cilium Gateway API) enrute tráfico HTTP hacia los Pods de Prometheus (:9090)."
   endpointSelector:
     matchLabels:
-      app.kubernetes.io/part-of: monitoring-stack
+      app.kubernetes.io/name: prometheus
   ingress:
-  - fromEndpoints:
-    - matchLabels:
-        # Cilium etiqueta automáticamente los pods de Envoy correspondientes a la Gateway
-        cilium.io/gateway-name: monitoring-gateway
+  - fromEntities:
+    - ingress
     toPorts:
     - ports:
       - port: "9090"
-        protocol: TCP # Puerto de Prometheus
-      - port: "80"
-        protocol: TCP # Puerto de Grafana
+        protocol: TCP
 ---
 apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
 metadata:
-  name: allow-internal-scraping
+  name: allow-gateway-to-grafana
   namespace: monitoring
 spec:
-  description: "Permite a Prometheus realizar raspado (scrape) de métricas de sí mismo y de exportadores."
+  description: "Permite que Envoy (Cilium Gateway API) enrute tráfico HTTP hacia el puerto real del contenedor Grafana (:3000)."
   endpointSelector:
     matchLabels:
-      # Pods que necesitan recibir raspados
+      app.kubernetes.io/name: grafana
+  ingress:
+  - fromEntities:
+    - ingress
+    toPorts:
+    - ports:
+      - port: "3000"
+        protocol: TCP
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-grafana-to-prometheus-and-apiserver
+  namespace: monitoring
+spec:
+  description: "Permite a Grafana consultar PromQL en Prometheus (:9090) y a su sidecar listar ConfigMaps en el API Server."
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: grafana
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        app.kubernetes.io/name: prometheus
+    toPorts:
+    - ports:
+      - port: "9090"
+        protocol: TCP
+  - toEntities:
+    - kube-apiserver
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-prometheus-ingress-and-scraping
+  namespace: monitoring
+spec:
+  description: "Permite a Prometheus recibir consultas PromQL de Grafana y raspar métricas del clúster + enviar alertas."
+  endpointSelector:
+    matchLabels:
       app.kubernetes.io/name: prometheus
   ingress:
   - fromEndpoints:
     - matchLabels:
-        prometheus: prometheus-stack-kube-prom-prometheus # Pods del servidor Prometheus
-    toPorts:
-    - ports:
-      - port: "9090"
-        protocol: TCP
----
-apiVersion: "cilium.io/v2"
-kind: CiliumNetworkPolicy
-metadata:
-  name: allow-grafana-queries
-  namespace: monitoring
-spec:
-  description: "Permite a Grafana realizar consultas PromQL contra la API de Prometheus."
-  endpointSelector:
-    matchLabels:
-      prometheus: prometheus-stack-kube-prom-prometheus
-  ingress:
-  - fromEndpoints:
-    - matchLabels:
         app.kubernetes.io/name: grafana
+      matchExpressions: []
+    - matchLabels:
+        app.kubernetes.io/name: prometheus
     toPorts:
     - ports:
       - port: "9090"
         protocol: TCP
   egress:
+  # 1. Descubrimiento de servicios y métricas del API Server / Kubelet / Node Exporter (hostNetwork)
+  - toEntities:
+    - kube-apiserver
+    - host
+    - remote-node
+  # 2. Raspado de pods dentro de 'monitoring' (kube-state-metrics :8080, operator :10250, alertmanager :9093, sí mismo :9090)
   - toEndpoints:
-    - matchLabels:
-        app.kubernetes.io/name: grafana
+    - matchLabels: {}
+    toPorts:
+    - ports:
+      - port: "8080"
+        protocol: TCP
+      - port: "9090"
+        protocol: TCP
+      - port: "9093"
+        protocol: TCP
+      - port: "10250"
+        protocol: TCP
 ---
 apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
 metadata:
-  name: allow-prometheus-alerts
+  name: allow-operator-and-ksm
   namespace: monitoring
 spec:
-  description: "Permite a Prometheus enviar eventos de alerta al pod de Alertmanager."
+  description: "Permite a Prometheus Operator y kube-state-metrics hablar con el API Server y recibir scrapeo de Prometheus."
+  endpointSelector:
+    matchExpressions:
+    - key: app.kubernetes.io/name
+      operator: In
+      values:
+      - kube-state-metrics
+      - kube-prometheus-stack-prometheus-operator
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app.kubernetes.io/name: prometheus
+    toPorts:
+    - ports:
+      - port: "8080"
+        protocol: TCP
+      - port: "10250"
+        protocol: TCP
+  egress:
+  - toEntities:
+    - kube-apiserver
+  - toEndpoints:
+    - matchLabels:
+        app.kubernetes.io/name: prometheus
+    - matchLabels:
+        app.kubernetes.io/name: alertmanager
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-alertmanager
+  namespace: monitoring
+spec:
+  description: "Permite a Alertmanager recibir alertas de Prometheus (:9093)."
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: alertmanager
   ingress:
   - fromEndpoints:
     - matchLabels:
-        prometheus: prometheus-stack-kube-prom-prometheus
+        app.kubernetes.io/name: prometheus
     toPorts:
     - ports:
       - port: "9093"
@@ -103,35 +177,20 @@ spec:
 apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
 metadata:
-  name: allow-kubernetes-api-egress
-  namespace: monitoring
-spec:
-  description: "Permite a Prometheus y kube-state-metrics comunicarse con el API Server de Kubernetes para el descubrimiento de servicios."
-  endpointSelector:
-    matchLabels:
-      io.prometheus.member-of: prometheus-stack-kube-prom-prometheus
-  egress:
-  - toEntities:
-    - kube-apiserver # Entidad especial de Cilium que mapea dinámicamente las IPs del API Server
----
-apiVersion: "cilium.io/v2"
-kind: CiliumNetworkPolicy
-metadata:
   name: allow-dns-egress
   namespace: monitoring
 spec:
-  description: "Permite la resolución DNS interna (CoreDNS) para todos los componentes de monitoreo."
+  description: "Permite la resolución DNS interna (CoreDNS) para todos los pods de monitoreo."
   endpointSelector:
-    matchLabels: {} # Todos los pods en el namespace
+    matchLabels: {}
   egress:
   - toEndpoints:
     - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
         "k8s:k8s-app": kube-dns
-      toNamespace: kube-system
     toPorts:
     - ports:
       - port: "53"
         protocol: UDP
-      rules:
-        dns:
-        - matchPattern: "*" # Permite resolver cualquier dominio interno/externo
+      - port: "53"
+        protocol: TCP

@@ -31,12 +31,13 @@ PROM_VERSION="2.52.0"
 NODE_EXP_VERSION="1.8.1"
 
 # Directorios de Trabajo
-DOWNLOAD_DIR="/tmp/prometheus-install"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOWNLOAD_DIR="$(mktemp -d /tmp/prometheus-install.XXXXXX)"
+trap 'rm -rf "$DOWNLOAD_DIR"' EXIT
 PROM_CONFIG_DIR="/etc/prometheus"
 PROM_DATA_DIR="/var/lib/prometheus"
 
-# Crear directorio de descargas temporal
-mkdir -p "$DOWNLOAD_DIR"
+# Ir al directorio temporal de descargas
 cd "$DOWNLOAD_DIR"
 
 # Detectar Arquitectura
@@ -104,8 +105,12 @@ cp -r "$PROM_DIR/console_libraries" "$PROM_CONFIG_DIR"
 # 3. Crear archivo de configuración básico si no existe
 # ------------------------------------------------------------------------------
 if [ ! -f "$PROM_CONFIG_DIR/prometheus.yml" ]; then
-    log_info "Creando archivo de configuración inicial en $PROM_CONFIG_DIR/prometheus.yml..."
-    cat <<EOF > "$PROM_CONFIG_DIR/prometheus.yml"
+    if [ -f "$SCRIPT_DIR/prometheus.yml" ]; then
+        log_info "Copiando configuración del repositorio ($SCRIPT_DIR/prometheus.yml) a $PROM_CONFIG_DIR/prometheus.yml..."
+        cp "$SCRIPT_DIR/prometheus.yml" "$PROM_CONFIG_DIR/prometheus.yml"
+    else
+        log_info "Creando archivo de configuración inicial en $PROM_CONFIG_DIR/prometheus.yml..."
+        cat <<EOF > "$PROM_CONFIG_DIR/prometheus.yml"
 # Configuración global de Prometheus
 global:
   scrape_interval: 15s     # Intervalo por defecto para raspar métricas
@@ -123,9 +128,13 @@ scrape_configs:
     static_configs:
       - targets: ['localhost:9100']
 EOF
+    fi
 else
     log_warning "El archivo $PROM_CONFIG_DIR/prometheus.yml ya existe. Omitiendo creación para no sobrescribir."
 fi
+
+log_info "Validando sintaxis de $PROM_CONFIG_DIR/prometheus.yml con promtool..."
+/usr/local/bin/promtool check config "$PROM_CONFIG_DIR/prometheus.yml" || log_error "Configuración inválida en prometheus.yml"
 
 # Ajustar permisos de directorios
 log_info "Ajustando permisos y propietarios de directorios..."
@@ -218,15 +227,8 @@ systemctl daemon-reload
 
 # Habilitar e iniciar servicios
 log_info "Habilitando e iniciando servicios..."
-systemctl enable prometheus.service
-systemctl start prometheus.service
-
-systemctl enable node_exporter.service
-systemctl start node_exporter.service
-
-# Limpieza
-log_info "Limpiando archivos temporales..."
-rm -rf "$DOWNLOAD_DIR"
+systemctl enable --now prometheus.service
+systemctl enable --now node_exporter.service
 
 # ------------------------------------------------------------------------------
 # 6. Verificación de Estado

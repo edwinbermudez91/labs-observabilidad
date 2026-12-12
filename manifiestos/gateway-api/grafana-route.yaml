@@ -13,7 +13,7 @@ spec:
     
   # Hostname DNS asignado para acceder a la interfaz web de Grafana
   hostnames:
-  - "grafana.labs.iximuiz"
+  - "grafana.labs.iximiuz"
   
   rules:
   - matches:

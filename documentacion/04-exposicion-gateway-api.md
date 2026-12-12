@@ -1,6 +1,6 @@
 # 04. Exposición de Servicios mediante Gateway API y Cilium
 
-Esta guía técnica explica cómo exponer las interfaces web de Prometheus y Grafana de forma segura al exterior del cluster `labs.iximuiz` utilizando la especificación de **Kubernetes Gateway API** e integrada con **Cilium CNI**.
+Esta guía técnica explica cómo exponer las interfaces web de Prometheus y Grafana de forma segura al exterior del cluster `labs.iximiuz` utilizando la especificación de **Kubernetes Gateway API** integrada con **Cilium CNI**.
 
 ---
 
@@ -10,27 +10,49 @@ El recurso tradicional `Ingress` ha quedado obsoleto para arquitecturas modernas
 
 | Aspecto | Ingress Tradicional | Kubernetes Gateway API |
 | :--- | :--- | :--- |
-| **Separación de Roles** | Monolítico. Un solo recurso maneja el balanceador, los certificados y las rutas de las aplicaciones. Provoca conflictos entre administradores de sistemas y desarrolladores. | **Orientado a Roles**. Divide responsabilidades en `GatewayClass` (Infraestructura), `Gateway` (Infraestructura de red de red del cluster) y `HTTPRoute` (Rutas de aplicación). |
+| **Separación de Roles** | Monolítico. Un solo recurso maneja el balanceador, los certificados y las rutas de las aplicaciones. Provoca conflictos entre administradores de sistemas y desarrolladores. | **Orientado a 3 Roles**. Divide responsabilidades en `GatewayClass` (Infraestructura), `Gateway` (Plataforma / Red del cluster) y `HTTPRoute` (Rutas de aplicación). |
 | **Portabilidad** | Dependencia extrema de anotaciones específicas del proveedor (ej. `nginx.ingress.kubernetes.io/...`). No portable entre proveedores de la nube. | Expresividad nativa en la especificación Kubernetes. Parámetros como redirecciones, reescrituras de URL o coincidencia de cabeceras son estándar y no requieren anotaciones propietarias. |
 | **Extensibilidad** | Limitada. Forzado a soportar solo HTTP/HTTPS sin una base sólida para protocolos modernos como gRPC, TCP raw o UDP. | Diseñado para el futuro. Soporta de forma nativa `HTTPRoute`, `GRPCRoute`, `TCPRoute`, `UDPRoute` y `TLSRoute`. |
 
 ---
 
-## 2. La Arquitectura de Gateway API en Cilium
+## 2. La Arquitectura de Gateway API en Cilium (Modelo de 3 Roles)
 
-Dado que el cluster `labs.iximuiz` utiliza **Cilium CNI**, no necesitamos instalar controladores adicionales (como NGINX Ingress Controller o Traefik). Cilium incorpora un controlador de Gateway API de ultra alto rendimiento basado en **Envoy** y programado nativamente mediante **eBPF**:
+Dado que el cluster `labs.iximiuz` utiliza **Cilium CNI**, no necesitamos instalar controladores adicionales (como NGINX Ingress Controller o Traefik). Cilium incorpora un controlador de Gateway API de alto rendimiento basado en **Envoy** y acelerado con **eBPF**:
 
-```text
-[ Tráfico Externo ] ──► [ LoadBalancer Service ] 
-                                │
-                                ▼ (Cilium L2 Announce / IP Asignada)
-                       [ Envoy Proxy Pods ] (Aprovisionado automáticamente por Cilium)
-                                │
-                                ▼ (eBPF Fast Path Routing - Omite Iptables)
-            ┌───────────────────┴───────────────────┐
-            ▼                                       ▼
-  [ Grafana Service ]                    [ Prometheus Service ]
-  (Puerto TCP 80)                         (Puerto TCP 9090)
+> 🧠 **Cómo recordar Gateway API + Políticas de Red:**
+> - **3 Recursos en cascada:** `GatewayClass (cilium)` → `Gateway (puerto :80)` → `HTTPRoute (hostnames)`.
+> - **Ojo con los puertos en NetworkPolicies:** El `Service` de Grafana escucha en `:80`, pero el **Pod real de Grafana escucha en `:3000`** (`CiliumNetworkPolicy` siempre filtra el puerto real del Pod).
+
+```mermaid
+flowchart LR
+    classDef role1 fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#4a148c;
+    classDef role2 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
+    classDef role3 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1;
+    classDef pod fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+
+    USER["🌐 Navegador / SRE"]
+
+    subgraph CiliumGW ["🐝 Cilium Gateway API (Envoy + eBPF)"]
+        GC["1️⃣ GatewayClass: cilium"]:::role1
+        GW["2️⃣ Gateway: monitoring-gateway (:80)"]:::role2
+        RG["3️⃣ HTTPRoute: grafana.labs.iximiuz"]:::role3
+        RP["3️⃣ HTTPRoute: prometheus.labs.iximiuz"]:::role3
+    end
+
+    subgraph MonNS ["🛡️ Namespace: monitoring (Zero-Trust)"]
+        GSVC["Service Grafana (:80)"]:::pod
+        GPOD["Pod Grafana (:3000)"]:::pod
+        PSVC["Service Prometheus (:9090)"]:::pod
+        PPOD["Pod Prometheus (:9090)"]:::pod
+    end
+
+    GC -.->|"Aprovisiona Envoy"| GW
+    USER -->|"HTTP :80"| GW
+    GW --> RG
+    GW --> RP
+    RG --> GSVC -->|"targetPort 3000"| GPOD
+    RP --> PSVC -->|"targetPort 9090"| PPOD
 ```
 
 ### ¿Cómo funciona internamente?
@@ -51,10 +73,10 @@ El recurso `Gateway` actúa como el punto físico/lógico de entrada en el clust
 ### B. Las Rutas HTTP (`prometheus-route.yaml` y `grafana-route.yaml`)
 El recurso `HTTPRoute` define las reglas de enrutamiento a nivel L7 (Capa de Aplicación).
 * **parentRefs**: Especifica qué `Gateway` debe procesar esta ruta (enlazándola con la puerta de enlace de Cilium).
-* **hostnames**: El nombre de dominio DNS que el usuario escribe en el navegador, por ejemplo `prometheus.labs.iximuiz` y `grafana.labs.iximuiz`.
+* **hostnames**: El nombre de dominio DNS que el usuario escribe en el navegador, por ejemplo `prometheus.labs.iximiuz` y `grafana.labs.iximiuz`.
 * **rules**: Define cómo redirigir el tráfico:
-  * Coincidencia de ruta: `/` (todas las subrutas).
-  * **backendRefs**: El destino final del tráfico. Apunta al servicio interno de Kubernetes expuesto por Prometheus Operator (`prometheus-operated` en el puerto `9090`) y Grafana (`prometheus-stack-grafana` en el puerto `80`).
+  * Coincidencia de ruta: `/` (`PathPrefix`).
+  * **backendRefs**: El destino final del tráfico. Apunta al servicio generado por el release `prometheus-stack` para Prometheus (`prometheus-stack-kube-prom-prometheus` en el puerto `9090`) y para Grafana (`prometheus-stack-grafana` en el puerto `80` → Pod `:3000`).
 
 ---
 

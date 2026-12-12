@@ -1,6 +1,6 @@
 # 02. Instalación de Prometheus Operator y Mejores Prácticas
 
-Esta guía detalla la instalación del **kube-prometheus-stack** en el cluster `labs.iximuiz` utilizando Helm. Nos enfocaremos en aplicar configuraciones de nivel de producción que cubren persistencia, afinidad, límites de recursos y almacenamiento óptimo para la base de datos de series temporales (TSDB) de Prometheus.
+Esta guía detalla la instalación del **kube-prometheus-stack** en el cluster `labs.iximiuz` utilizando Helm. Nos enfocaremos en aplicar configuraciones de nivel de producción que cubren persistencia, límites de recursos y almacenamiento óptimo para la base de datos de series temporales (TSDB) de Prometheus.
 
 ---
 
@@ -10,14 +10,14 @@ Antes de proceder, asegúrate de tener configurado tu acceso local al cluster:
 * Herramientas instaladas: `kubectl` y `helm` (v3+).
 * Contexto apuntando al cluster correcto:
   ```bash
-  kubectl cluster-info --context labs.iximuiz
+  kubectl cluster-info --context labs.iximiuz
   ```
 
 ---
 
 ## 2. Definición del Namespace
 
-El aislamiento lógico es el primer paso de seguridad. Crearemos el archivo `manifiestos/prometheus-operator/namespace.yaml` para declarar nuestro espacio de nombres:
+El aislamiento lógico es el primer paso de seguridad. Crearemos el archivo `manifiestos/prometheus-operator/namespace.yaml` para declarar nuestro espacio de nombres. Dado que `prometheus-node-exporter` requiere acceso a métricas del host (`hostNetwork`, `hostPID` y `/proc`), configuramos `enforce: privileged` y mantenemos auditoría/advertencias en `baseline`:
 
 ```yaml
 apiVersion: v1
@@ -26,7 +26,9 @@ metadata:
   name: monitoring
   labels:
     kubernetes.io/metadata.name: monitoring
-    security.kubernetes.io/enforce: restricted # Habilita perfiles de seguridad estrictos
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline
 ```
 
 ---
@@ -59,28 +61,42 @@ helm repo add prometheus-community https://prometheus-community.github.io/helm-c
 helm repo update
 ```
 
-### Paso 2: Crear el Namespace
+### Paso 2: Crear el Namespace y el Almacenamiento Local (`StorageClass` + `PVs`)
 ```bash
 kubectl apply -f manifiestos/prometheus-operator/namespace.yaml
+kubectl apply -f manifiestos/prometheus-operator/localhost-storage.yaml
 ```
 
 ### Paso 3: Aplicar la Instalación del Chart
 Ejecuta la instalación de Helm apuntando a nuestro archivo de configuración optimizado:
 ```bash
-helm install prometheus-stack prometheus-community/kube-prometheus-stack \
+helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-stack \
   --namespace monitoring \
   -f manifiestos/prometheus-operator/values.yaml
 ```
 
 ---
 
-## 5. Ajustes de Rendimiento de la TSDB (Prometheus Internals)
+## 5. Ajustes de Rendimiento de la TSDB (La Regla del 80%)
+
+> 🧠 **Cómo recordar el ciclo de almacenamiento de Prometheus:** `RAM (2h + WAL) → Compactación en Disco → Tope de Seguridad al 80% del PVC`.
+
+```mermaid
+flowchart LR
+    classDef mem fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
+    classDef disk fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+    classDef guard fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c;
+
+    IN["📥 Scrape cada 30s"] --> HEAD["⚡ Head Block en RAM (2 horas) + WAL"]:::mem
+    HEAD -->|"Compactación automática"| PVC[("💾 PVC Persistente: 20Gi")]:::disk
+    PVC --> GUARD["🛡️ Límite TSDB: 16GB (80%) o 15 días"]:::guard
+```
 
 Cuando modifiques los parámetros del TSDB de Prometheus en el archivo `values.yaml`, ten en cuenta las siguientes mejores prácticas:
 
-1. **Retención Basada en Tamaño (`retention.size`)**:
+1. **Retención Basada en Tamaño (`retentionSize`)**:
    * *Regla de Oro*: Establece la retención basada en tamaño al **80%** de la capacidad total del volumen persistente configurado. Esto evita que Prometheus deje de funcionar si el volumen se llena por completo debido a un pico inesperado en la ingesta de métricas.
-   * *Configuración*: Si el PVC es de `50Gi`, ajusta la retención a `40GiB`.
+   * *Configuración aplicada en `values.yaml`*: Para nuestro PVC de `20Gi`, ajustamos `retentionSize: "16GB"` (y `retention: "15d"`).
 
 2. **Bloques de Compactación (Compaction)**:
    * Prometheus escribe datos en memoria en bloques de 2 horas. Luego, los escribe en disco. No cambies los intervalos de compactación a menos que seas un usuario experto, ya que alterar esto puede incrementar drásticamente el consumo de E/S de disco.

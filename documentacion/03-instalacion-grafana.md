@@ -8,14 +8,30 @@ Esta guía se centra en **Grafana**, la capa de visualización interactiva y an�
 
 Grafana se instala como parte integrada del chart `kube-prometheus-stack` (como un sub-chart). Esto permite que el operador configure automáticamente a **Prometheus como origen de datos predeterminado** nada más arrancar, eliminando la necesidad de configuraciones manuales en la interfaz gráfica.
 
-### Flujo de Integración
-```text
-  [ Prometheus Server ]
-          ▲
-          │ (1. Consultas PromQL vía API)
-  [ Grafana Server Pod ]
-     ├── [ Contenedor Grafana ] ◄── (3. Renderiza Tableros)
-     └── [ Contenedor Sidecar ] ◄── (2. Detecta ConfigMaps con Dashboards)
+### Flujo GitOps de Tableros ("Dashboards as Code")
+
+> 🧠 **Cómo recordarlo:** **Tú nunca editas dashboards a mano en la UI.** Creas un `ConfigMap` con la etiqueta `grafana_dashboard: "1"` y el contenedor **Sidecar** lo inyecta en caliente sin reiniciar Grafana.
+
+```mermaid
+flowchart LR
+    classDef git fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1;
+    classDef pod fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
+    classDef prom fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+
+    CM["📄 1️⃣ ConfigMap en K8s - label grafana_dashboard=1"]:::git
+
+    subgraph GrafPod ["📦 Pod de Grafana (UID 472 non-root)"]
+        SC["🔍 2️⃣ Contenedor Sidecar (k8s-sidecar)"]:::pod
+        VOL[("📂 /var/lib/grafana/dashboards")]:::pod
+        GF["📊 3️⃣ Contenedor Grafana (:3000)"]:::pod
+    end
+
+    PROM["🔥 4️⃣ Prometheus (:9090)"]:::prom
+
+    CM -->|"Watch API Server"| SC
+    SC -->|"Escribe JSON en caliente"| VOL
+    VOL -->|"Hot-reload automático"| GF
+    GF -->|"Consultas PromQL"| PROM
 ```
 
 ---
@@ -57,7 +73,7 @@ data:
 
 ## 3. Mejores Prácticas de Seguridad en Grafana
 
-Para garantizar que el despliegue en `labs.iximuiz` sea seguro, aplicamos los siguientes estándares:
+Para garantizar que el despliegue en `labs.iximiuz` sea seguro, aplicamos los siguientes estándares:
 
 ### A. Ejecución No Privilegiada (Non-Root)
 Grafana está configurado para ejecutarse bajo el identificador de usuario `472` (usuario `grafana` por defecto en su imagen oficial) y grupo `472`.

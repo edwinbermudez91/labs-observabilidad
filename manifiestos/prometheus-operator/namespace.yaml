@@ -4,6 +4,9 @@ metadata:
   name: monitoring
   labels:
     kubernetes.io/metadata.name: monitoring
-    pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/audit: restricted
-    pod-security.kubernetes.io/warn: restricted
+    # prometheus-node-exporter requiere hostNetwork, hostPID y hostPath (/proc, /sys),
+    # por lo que 'enforce' debe ser 'privileged'; mantenemos 'audit' y 'warn' en 'baseline'
+    # para visibilizar cualquier privilegio adicional en el resto de cargas.
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline

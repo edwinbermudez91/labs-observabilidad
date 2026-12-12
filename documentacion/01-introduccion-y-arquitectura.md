@@ -19,7 +19,30 @@ A diferencia de los sistemas tradicionales basados en empuje (push) donde los ag
 
 En entornos de Kubernetes complejos, configurar Prometheus de forma manual (mediante ConfigMaps extensos y despliegues estáticos) es insostenible y propenso a errores. El **Prometheus Operator** resuelve esto introduciendo el concepto de **Custom Resource Definitions (CRDs)**, transformando la infraestructura de monitoreo en código declarativo nativo.
 
-El Operator gestiona los siguientes recursos clave:
+El Operator gestiona 4 recursos clave que puedes memorizar como **Motor, Radar y Cerebro**:
+
+```mermaid
+flowchart LR
+    classDef crd fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1;
+    classDef op fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
+    classDef pod fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+
+    subgraph CRDs ["📜 Tus Manifiestos Declarativos (CRDs)"]
+        P["⚙️ Prometheus (El Motor)"]:::crd
+        SM["📡 ServiceMonitor (Radar de Services)"]:::crd
+        PM["📡 PodMonitor (Radar de Pods)"]:::crd
+        PR["🧠 PrometheusRule (Cerebro de Alertas)"]:::crd
+    end
+
+    OP["🤖 Prometheus Operator"]:::op
+    STS["🗄️ StatefulSet Prometheus (:9090)"]:::pod
+
+    P --> OP
+    SM --> OP
+    PM --> OP
+    PR --> OP
+    OP -->|"Genera y recarga config en caliente"| STS
+```
 
 ### A. El Recurso `Prometheus`
 Define un despliegue de servidores Prometheus administrados como un `StatefulSet`. El Operator lee esta especificación para aprovisionar los pods de Prometheus, montar los volúmenes persistentes y configurar la retención de datos.
@@ -55,22 +78,31 @@ La siguiente tabla resume los componentes de software esenciales que componen nu
 
 ## 4. Flujo de Datos e Integración de Red con Cilium
 
-El flujo de vida de una métrica en el cluster `labs.iximuiz` sigue esta secuencia:
+El ciclo de vida de una métrica en el cluster `labs.iximiuz` se resume en **6 pasos numerados** fáciles de recordar:
 
-```text
-[ Aplicación / Exportador ] 
-       │ (Expone /metrics en puerto TCP)
-       ▲
-       │ (1. Pull HTTP mediante eBPF)
-[ Prometheus Server ] ──(2. Evalúa reglas PromQL)──► [ Genera Alerta ]
-       │                                                      │
-       │ (4. Consulta de Datos PromQL)                        │ (3. Envía Alerta activa)
-       ▼                                                      ▼
-[ Grafana Server ]                                     [ Alertmanager ]
-       ▲                                                      │
-       │ (5. Visualiza Dashboard)                             │ (6. Notifica canal)
-  [ Usuario ]                                                 ▼
-                                                      [ Slack / Opsgenie ]
+> 🧠 **Regla mnemotécnica (`E-G-E-A-C-V`):** **E**xtrae (`/metrics`) → **G**uarda (`TSDB`) → **E**valúa (`PromQL`) → **A**lerta (`Alertmanager`) → **C**onsulta (`Grafana`) → **V**isualiza (`SRE`).
+
+```mermaid
+flowchart LR
+    classDef src fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+    classDef core fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
+    classDef viz fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1;
+    classDef alrt fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c;
+
+    EXP["🎯 App / Exporters (:9100, :8080)"]:::src
+    PROM["🔥 Prometheus Server (:9090)"]:::core
+    TSDB[("💾 TSDB PVC (20Gi)")]:::core
+    GRAF["📊 Grafana (:3000)"]:::viz
+    AM["🚨 Alertmanager (:9093)"]:::alrt
+    SRE["👩‍💻 Operador / SRE"]:::viz
+    CHAT["💬 Slack / Webhook"]:::alrt
+
+    PROM -->|"1️⃣ Pull HTTP GET /metrics (eBPF)"| EXP
+    PROM -->|"2️⃣ Escribe series"| TSDB
+    PROM -->|"3️⃣ Evalúa reglas y dispara"| AM
+    AM -->|"4️⃣ Agrupa y notifica"| CHAT
+    GRAF -->|"5️⃣ Consulta PromQL"| PROM
+    SRE -->|"6️⃣ Abre Dashboard vía Gateway API"| GRAF
 ```
 
 ### La Ventaja de Cilium CNI en la Ingesta de Métricas

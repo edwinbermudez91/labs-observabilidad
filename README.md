@@ -1,108 +1,164 @@
-# Monitoreo en Kubernetes con Prometheus y Grafana (Cilium CNI & Gateway API)
+# 📊 Laboratorios de Observabilidad & Redes Cloud Native
 
-Este repositorio contiene la documentación detallada y los manifiestos de Kubernetes listos para producción para desplegar una solución completa de observabilidad en el cluster **`labs.iximuiz`**. 
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white)
+![Cilium](https://img.shields.io/badge/Cilium_eBPF-F8C517?style=flat-square&logo=cilium&logoColor=black)
+![Gateway API](https://img.shields.io/badge/Gateway_API-0D9488?style=flat-square&logo=kubernetes&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux_Systemd-FCC624?style=flat-square&logo=linux&logoColor=black)
 
-La arquitectura implementa los estándares más modernos de la industria, aprovechando el potencial de **eBPF a través de Cilium CNI**, la modularidad de **Prometheus Operator** y la nueva especificación de **Gateway API** para la exposición de servicios.
-
----
-
-## 🗺️ Índice de Documentación
-
-La documentación se divide en cuatro guías secuenciales diseñadas para explicar tanto el "cómo" (implementación) como el "por qué" (arquitectura y decisiones de diseño):
-
-1. **[01. Introducción y Arquitectura de Componentes](documentacion/01-introduccion-y-arquitectura.md)**
-   * Análisis técnico detallado de cada componente de la pila (Prometheus, Alertmanager, Node Exporter, Kube-State-Metrics y Grafana).
-   * Diagrama del flujo de datos de métricas e interacción entre servicios.
-2. **[02. Instalación y Mejores Prácticas de Prometheus Operator](documentacion/02-instalacion-prometheus.md)**
-   * Guía de despliegue de `kube-prometheus-stack` mediante Helm.
-   * Ajustes óptimos de persistencia, límites de recursos (CPU/Memoria), retención de datos e ingestión eficiente.
-3. **[03. Instalación, Aprovisionamiento y Tableros en Grafana](documentacion/03-instalacion-grafana.md)**
-   * Despliegue de Grafana y aprovisionamiento automático de Data Sources (Prometheus) y Dashboards interactivos como código (GitOps).
-4. **[04. Exposición Segura de Servicios mediante Gateway API y Cilium](documentacion/04-exposicion-gateway-api.md)**
-   * Comparativa técnica entre Ingress tradicional y Gateway API.
-   * Configuración paso a paso de recursos `Gateway` y `HTTPRoute` controlados por Cilium para exponer Prometheus y Grafana sin necesidad de controladores externos (como Nginx).
+Repositorio práctico (*hands-on*) de **Observabilidad, Seguridad de Red con eBPF y Exposición Moderna de Servicios**, diseñado para desplegar pilas listas para producción tanto en **Kubernetes (`labs.iximiuz` / Kind / Cloud)** como en **servidores Linux (VM / Bare-Metal)**.
 
 ---
 
-## 🚀 Arquitectura de Referencia
+## 🧭 Rutas de Aprendizaje Incluidas
 
-La arquitectura se fundamenta en tres pilares de alto rendimiento:
+| Ruta | Laboratorio / Guía | Qué vas a construir y aprender |
+| :---: | :--- | :--- |
+| **☸️ K8s · 01** | [**01. Introducción y Arquitectura**](documentacion/01-introduccion-y-arquitectura.md) | Modelo **Pull**, mapa mental de los 4 CRDs del Operator (*Motor, Radar y Cerebro*) y ciclo de vida de una métrica en 6 pasos. |
+| **☸️ K8s · 02** | [**02. Prometheus Operator & TSDB**](documentacion/02-instalacion-prometheus.md) | Despliegue con Helm (`kube-prometheus-stack`), almacenamiento persistente (`StorageClass` + `PV/PVC`), límites anti-`OOMKilled` y **Regla del 80%** en TSDB. |
+| **☸️ K8s · 03** | [**03. Grafana & Dashboards as Code**](documentacion/03-instalacion-grafana.md) | Ejecución `non-root` (`UID 472`), persistencia y aprovisionamiento GitOps en caliente mediante `k8s-sidecar` (`grafana_dashboard: "1"`). |
+| **☸️ K8s · 04** | [**04. Exposición con Gateway API & Cilium**](documentacion/04-exposicion-gateway-api.md) | Modelo de **3 Roles** (`GatewayClass` → `Gateway` → `HTTPRoute`) con Envoy + eBPF sin controladores Ingress heredados. |
+| **🐧 Linux · 05** | [**05. Prometheus & Node Exporter en Linux**](prometheus-linux/README.md) | Instalación automatizada ([`install.sh`](prometheus-linux/install.sh)), usuarios sin shell, *hardening* en `systemd`, validación con `promtool` y recarga en caliente (`/-/reload`). |
+
+---
+
+## 🧠 Arquitectura Maestra en 4 Capas (Fácil de Recordar)
+
+> 💡 **Regla de las 4 Capas (`E → V → M → F`):**
+> 1. **Entrada (`Gateway API`)**: Cilium Envoy recibe al usuario por hostname y enruta sin `iptables`.
+> 2. **Visualización y Alertas (`Grafana` + `Alertmanager`)**: Tableros PromQL y despacho de incidentes.
+> 3. **Motor Central (`Prometheus` + `TSDB`)**: Raspa objetivos cada `30s`, evalúa reglas y persiste en PVC (`20Gi`).
+> 4. **Fuentes (`Exporters`)**: `node-exporter` (hardware/kernel `:9100`) y `kube-state-metrics` (estado de objetos K8s `:8080`).
 
 ```mermaid
-graph TD
-    subgraph "Tráfico Externo"
-        Client[Cliente Web / Operador]
+flowchart TB
+    classDef layer1 fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#4a148c;
+    classDef layer2 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1;
+    classDef layer3 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100;
+    classDef layer4 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+
+    subgraph L1 ["1️⃣ CAPA DE ENTRADA — Cilium Gateway API (Envoy + eBPF)"]
+        SRE["👩‍💻 Operador / SRE"]
+        GW["🚪 Gateway: monitoring-gateway (:80)"]:::layer1
+        RG["🛣️ HTTPRoute: grafana.labs.iximiuz"]:::layer1
+        RP["🛣️ HTTPRoute: prometheus.labs.iximiuz"]:::layer1
     end
 
-    subgraph "Controlador Cilium (Cilium Gateway API)"
-        GW[Gateway: cilium-gateway]
-        RouteProm[HTTPRoute: prometheus.labs.iximuiz]
-        RouteGraf[HTTPRoute: grafana.labs.iximuiz]
+    subgraph L2 ["2️⃣ CAPA DE VISUALIZACIÓN Y RESPUESTA — Namespace: monitoring"]
+        GRAF["📊 Grafana (:3000) + Sidecar GitOps"]:::layer2
+        GRAFDB[("💾 PVC Grafana 5Gi")]:::layer2
+        AM["🚨 Alertmanager (:9093)"]:::layer2
     end
 
-    subgraph "Namespace: monitoring"
-        PromOp[Prometheus Operator]
-        PromSvc[Service: Prometheus Operated]
-        PromTSDB[(Prometheus TSDB PVC)]
-        GrafSvc[Service: Grafana]
-        GrafDB[(Grafana DB PVC)]
-        AlertM[Alertmanager]
-        
-        PromSvc --> PromTSDB
-        GrafSvc --> GrafDB
+    subgraph L3 ["3️⃣ CAPA DE MOTOR Y SERIES TEMPORALES — Namespace: monitoring"]
+        OP["🤖 Prometheus Operator (CRDs)"]:::layer3
+        PROM["🔥 Prometheus Server (:9090)"]:::layer3
+        TSDB[("💾 PVC TSDB 20Gi - Límite 16GB")]:::layer3
     end
 
-    subgraph "Nodos del Cluster (Kubernetes)"
-        NodeExp[Node Exporter]
-        KSM[Kube-State-Metrics]
+    subgraph L4 ["4️⃣ CAPA DE FUENTES (TARGETS) — Nodos del Clúster"]
+        NE["🐧 Node Exporter (:9100 - Kernel/CPU/RAM/Disco)"]:::layer4
+        KSM["☸️ kube-state-metrics (:8080 - Pods/Deployments)"]:::layer4
     end
 
-    %% Flujo de Exposición (Gateway API)
-    Client --> GW
-    GW --> RouteProm
-    GW --> RouteGraf
-    RouteProm --> PromSvc
-    RouteGraf --> GrafSvc
+    SRE --> GW
+    GW --> RG --> GRAF
+    GW --> RP --> PROM
 
-    %% Flujo de Métricas
-    PromSvc -- Scrape L7 (eBPF) --> NodeExp
-    PromSvc -- Scrape L7 (eBPF) --> KSM
-    PromSvc -- Scrape L7 (eBPF) --> PromOp
-    GrafSvc -- Query PromQL --> PromSvc
-    PromSvc -- Alertas --> AlertM
+    GRAF --> GRAFDB
+    GRAF -->|"Consulta PromQL"| PROM
+    OP -.->|"Reconcilia CRDs"| PROM
+    PROM --> TSDB
+    PROM -->|"Dispara Alertas"| AM
+
+    PROM -->|"Pull HTTP GET /metrics"| NE
+    PROM -->|"Pull HTTP GET /metrics"| KSM
 ```
 
 ---
 
-## 🔒 Seguridad e Isolation (eBPF)
+## 📂 Estructura del Repositorio
 
-Al utilizar **Cilium CNI**, evitamos la sobrecarga de rendimiento asociada a las reglas de IPTables tradicionales en Kubernetes. Además, implementamos seguridad robusta con **CiliumNetworkPolicy**:
-* **Aislamiento Zero-Trust**: Por defecto se deniega todo el tráfico no explícito en el espacio de nombres `monitoring`.
-* **Seguridad L7**: Permite aplicar inspección y filtrado HTTP en las conexiones que llegan a los Prometheus Servers y Grafana.
-* **Seguridad de Pods**: Restricciones de contexto de seguridad a nivel de sistema operativo para ejecutar contenedores con privilegios mínimos y usuarios no-root.
+```text
+labs-observabilidad/
+├── documentacion/
+│   ├── 01-introduccion-y-arquitectura.md   # Modelo Pull, CRDs del Operator y flujo en 6 pasos
+│   ├── 02-instalacion-prometheus.md        # Helm values, StorageClass/PVs y Regla del 80% TSDB
+│   ├── 03-instalacion-grafana.md           # Dashboards as Code (Sidecar GitOps) y seguridad UID 472
+│   └── 04-exposicion-gateway-api.md        # Modelo de 3 roles Gateway API con Cilium Envoy
+├── manifiestos/
+│   ├── prometheus-operator/
+│   │   ├── namespace.yaml                  # Namespace 'monitoring' con etiquetas PodSecurity
+│   │   ├── localhost-storage.yaml          # StorageClass 'localhost' + PVs (20Gi, 5Gi, 2Gi)
+│   │   └── values.yaml                     # Configuración optimizada de kube-prometheus-stack
+│   ├── seguridad/
+│   │   └── cilium-network-policies.yaml    # Zero-Trust L3/L4 por identidad (default-deny + allow)
+│   └── gateway-api/
+│       ├── gateway.yaml                    # GatewayClass 'cilium' en puerto 80
+│       ├── prometheus-route.yaml           # HTTPRoute para prometheus.labs.iximiuz
+│       └── grafana-route.yaml              # HTTPRoute para grafana.labs.iximiuz
+└── prometheus-linux/
+    ├── install.sh                          # Instalador automatizado para Ubuntu/Debian/RHEL (amd64/arm64)
+    ├── prometheus.yml                      # Configuración base con auto-monitoreo y relabeling
+    └── README.md                           # Guía completa en servidores Linux con Systemd
+```
 
 ---
 
-## 🛠️ Comienzo Rápido (Orden de Despliegue)
+## 🔒 Seguridad Zero-Trust con Cilium eBPF
 
-Para desplegar los manifiestos incluidos en este repositorio en el cluster `labs.iximuiz`, sigue el siguiente orden:
+En lugar de reglas `iptables` lineales, utilizamos **[`cilium-network-policies.yaml`](manifiestos/seguridad/cilium-network-policies.yaml)** basadas en identidades eBPF:
+- **`default-deny-all`**: Bloquea por defecto todo tráfico entrante y saliente en `monitoring`.
+- **Apertura exacta por puerto real de Pod**: Permite tráfico desde Envoy (`fromEntities: ["ingress"]`) únicamente hacia Prometheus (`:9090`) y el contenedor de Grafana (`:3000`).
+- **Principio de mínimo privilegio interno**: Grafana solo puede consultar a Prometheus (`:9090`) y al `kube-apiserver` (para su sidecar de dashboards); Prometheus solo puede raspar métricas, notificar a Alertmanager (`:9093`) y consultar el `kube-apiserver`.
+
+---
+
+## 🚀 Comienzo Rápido en Kubernetes (Orden Verificado)
 
 ```bash
-# 1. Crear el namespace
+# 1. Crear el namespace y aprovisionar StorageClass + PersistentVolumes locales
 kubectl apply -f manifiestos/prometheus-operator/namespace.yaml
+kubectl apply -f manifiestos/prometheus-operator/localhost-storage.yaml
 
-# 2. Desplegar Kube-Prometheus-Stack con Helm y nuestros valores optimizados
+# 2. Desplegar kube-prometheus-stack con Helm y valores de producción
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm repo update
-helm install prometheus-stack prometheus-community/kube-prometheus-stack \
+helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-stack \
   --namespace monitoring \
   -f manifiestos/prometheus-operator/values.yaml
 
-# 3. Aplicar políticas de red para asegurar el Namespace mediante Cilium
+# 3. Verificar que Pods y PVCs estén en estado Running / Bound
+kubectl get pods,pvc -n monitoring
+
+# 4. Aplicar políticas Zero-Trust de Cilium
 kubectl apply -f manifiestos/seguridad/cilium-network-policies.yaml
 
-# 4. Desplegar la Gateway y Rutas HTTP (Gateway API) para acceso externo
+# 5. Exponer Prometheus y Grafana mediante Cilium Gateway API
 kubectl apply -f manifiestos/gateway-api/gateway.yaml
 kubectl apply -f manifiestos/gateway-api/prometheus-route.yaml
 kubectl apply -f manifiestos/gateway-api/grafana-route.yaml
+kubectl get gateway,httproute -n monitoring
 ```
+
+### 🐧 Comienzo Rápido en Servidor Linux (VM / Bare-Metal)
+
+```bash
+cd prometheus-linux
+chmod +x install.sh
+sudo ./install.sh
+```
+
+---
+
+## 🗺️ Roadmap de Próximos Laboratorios y Proyectos
+
+Evolución planificada hacia **Observabilidad Full-Stack (Métricas + Logs + Trazas + eBPF)**:
+
+- [ ] **Lab 06 — Instrumentación de Apps y Custom Metrics (`ServiceMonitor` + `PrometheusRule`)**: Microservicio de ejemplo exponiendo métricas RED (*Rate, Errors, Duration*) + alerta real en Alertmanager.
+- [ ] **Lab 07 — Centralización de Logs con Grafana Loki & Grafana Alloy**: Correlación directa de métricas a logs sin salir de Grafana.
+- [ ] **Lab 08 — Trazas Distribuidas con OpenTelemetry Collector & Grafana Tempo**: Seguimiento extremo a extremo (*Metrics ↔ Logs ↔ Traces* con Exemplars).
+- [ ] **Lab 09 — Observabilidad de Red y Seguridad en Kernel con Cilium Hubble & Tetragon (eBPF)**: Mapa de servicio en vivo, flujos bloqueados por `CiliumNetworkPolicy` y detección de procesos sospechosos.
+- [ ] **Lab 10 — Ingeniería SRE: SLOs, Error Budgets y Multi-Window Burn-Rate Alerts**: Alertas accionables basadas en impacto al usuario en lugar de umbrales estáticos de CPU.
+- [ ] **Proyecto Integrador — Plataforma LGTM + TLS Automático (`cert-manager` + Gateway API HTTPS)**: Pila completa *Logs, Grafana, Tempo, Mimir/Thanos* asegurada con TLS en `Gateway` `:443` y desplegada vía **Argo CD GitOps**.
