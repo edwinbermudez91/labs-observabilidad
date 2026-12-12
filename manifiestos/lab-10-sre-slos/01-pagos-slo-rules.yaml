@@ -1,0 +1,87 @@
+# ==============================================================================
+# INGENIERÍA SRE: SLIs, SLO (99.9%) Y ALERTAS MULTI-WINDOW BURN-RATE (GOOGLE SRE)
+# Servicio: pagos-api | Objetivo mensual: 99.9% => Error Budget = 0.1% (1 de cada 1000 solicitudes)
+# ==============================================================================
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pagos-api-slo-burn-rate
+  namespace: monitoring
+  labels:
+    release: prometheus-stack
+spec:
+  groups:
+  - name: pagos-api.slo.recording
+    interval: 30s
+    rules:
+    # Tasas de error en 4 ventanas de tiempo (5m, 30m, 1h, 6h)
+    - record: slo:pagos_http_errors:ratio_rate5m
+      expr: |
+        sum(rate(pagos_http_requests_total{service="pagos-api",status=~"5.."}[5m]))
+        /
+        (sum(rate(pagos_http_requests_total{service="pagos-api"}[5m])) > 0)
+    - record: slo:pagos_http_errors:ratio_rate30m
+      expr: |
+        sum(rate(pagos_http_requests_total{service="pagos-api",status=~"5.."}[30m]))
+        /
+        (sum(rate(pagos_http_requests_total{service="pagos-api"}[30m])) > 0)
+    - record: slo:pagos_http_errors:ratio_rate1h
+      expr: |
+        sum(rate(pagos_http_requests_total{service="pagos-api",status=~"5.."}[1h]))
+        /
+        (sum(rate(pagos_http_requests_total{service="pagos-api"}[1h])) > 0)
+    - record: slo:pagos_http_errors:ratio_rate6h
+      expr: |
+        sum(rate(pagos_http_requests_total{service="pagos-api",status=~"5.."}[6h]))
+        /
+        (sum(rate(pagos_http_requests_total{service="pagos-api"}[6h])) > 0)
+
+    # SLI de disponibilidad actual (1h) y Presupuesto de Error restante (30d, objetivo 99.9% -> 0.001)
+    - record: slo:pagos_api:availability_1h
+      expr: 1 - slo:pagos_http_errors:ratio_rate1h
+    - record: slo:pagos_api:burn_rate_1h
+      expr: slo:pagos_http_errors:ratio_rate1h / 0.001
+    - record: slo:pagos_api:error_budget_remaining_ratio
+      expr: |
+        clamp_min(
+          1 - (
+            (
+              sum(increase(pagos_http_requests_total{service="pagos-api",status=~"5.."}[30d]))
+              /
+              (sum(increase(pagos_http_requests_total{service="pagos-api"}[30d])) > 0)
+            ) / 0.001
+          ),
+          0
+        )
+
+  - name: pagos-api.slo.alerts
+    rules:
+    # Fast Burn (14.4x): Consume 2% del presupuesto mensual en 1 hora (despierta a guardia / Page)
+    - alert: PagosApiSLOFastBurnCritical
+      expr: |
+        slo:pagos_http_errors:ratio_rate1h > (14.4 * 0.001)
+        and
+        slo:pagos_http_errors:ratio_rate5m > (14.4 * 0.001)
+      for: 2m
+      labels:
+        severity: critical
+        slo: "99.9"
+        service: pagos-api
+      annotations:
+        summary: "Fast Burn (14.4x) del Error Budget en pagos-api (SLO 99.9%)"
+        description: "La tasa de errores supera el 1.44% en las ventanas de 1h y 5m."
+
+    # Slow Burn (6x): Consume 5% del presupuesto mensual en 6 horas (crea Ticket)
+    - alert: PagosApiSLOSlowBurnWarning
+      expr: |
+        slo:pagos_http_errors:ratio_rate6h > (6 * 0.001)
+        and
+        slo:pagos_http_errors:ratio_rate30m > (6 * 0.001)
+      for: 15m
+      labels:
+        severity: warning
+        slo: "99.9"
+        service: pagos-api
+      annotations:
+        summary: "Slow Burn (6x) del Error Budget en pagos-api (SLO 99.9%)"
+        description: "Degradación sostenida detectada en ventanas de 6h y 30m."

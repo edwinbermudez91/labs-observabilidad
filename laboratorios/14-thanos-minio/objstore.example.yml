@@ -1,0 +1,7 @@
+type: S3
+config:
+  bucket: thanos
+  endpoint: minio.minio.svc:9000
+  access_key: REEMPLAZAR
+  secret_key: REEMPLAZAR
+  insecure: true

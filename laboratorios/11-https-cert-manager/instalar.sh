@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+
+if kubectl -n monitoring get gateway monitoring-gateway -o jsonpath='{.spec.listeners[*].name}' | grep -qw lab11-https; then
+  echo "El listener lab11-https ya existe" >&2
+  exit 1
+fi
+umask 077
+openssl req -x509 -newkey rsa:3072 -nodes -days 7 -subj /CN=Observabilidad-Lab \
+  -addext basicConstraints=critical,CA:TRUE -keyout lab11.key -out lab11.crt
+kubectl -n monitoring create secret tls lab11-ca --key=lab11.key --cert=lab11.crt \
+  --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f - <<'YAML'
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: {name: lab11, namespace: monitoring}
+spec:
+  ca:
+    secretName: lab11-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: lab11, namespace: monitoring}
+spec:
+  secretName: lab11-grafana-tls
+  dnsNames: [grafana.labs.iximiuz]
+  issuerRef: {name: lab11, kind: Issuer}
+YAML
+kubectl -n monitoring wait certificate/lab11 --for=condition=Ready --timeout=120s
+kubectl -n monitoring patch gateway monitoring-gateway --type=json -p='[
+  {"op":"add","path":"/spec/listeners/-","value":{"name":"lab11-https","hostname":"grafana.labs.iximiuz","port":443,"protocol":"HTTPS","tls":{"mode":"Terminate","certificateRefs":[{"name":"lab11-grafana-tls"}]},"allowedRoutes":{"namespaces":{"from":"Same"}}}}
+]'

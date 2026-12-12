@@ -70,7 +70,7 @@ kubectl apply -f manifiestos/prometheus-operator/localhost-storage.yaml
 ### Paso 3: Aplicar la Instalación del Chart
 Ejecuta la instalación de Helm apuntando a nuestro archivo de configuración optimizado:
 ```bash
-helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-stack \
+helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-stack --version 94.2.0 \
   --namespace monitoring \
   -f manifiestos/prometheus-operator/values.yaml
 ```
@@ -89,14 +89,14 @@ flowchart LR
 
     IN["📥 Scrape cada 30s"] --> HEAD["⚡ Head Block en RAM (2 horas) + WAL"]:::mem
     HEAD -->|"Compactación automática"| PVC[("💾 PVC Persistente: 20Gi")]:::disk
-    PVC --> GUARD["🛡️ Límite TSDB: 16GB (80%) o 15 días"]:::guard
+    PVC --> GUARD["🛡️ Límite TSDB: 16GB (80%) o 31 días"]:::guard
 ```
 
 Cuando modifiques los parámetros del TSDB de Prometheus en el archivo `values.yaml`, ten en cuenta las siguientes mejores prácticas:
 
 1. **Retención Basada en Tamaño (`retentionSize`)**:
    * *Regla de Oro*: Establece la retención basada en tamaño al **80%** de la capacidad total del volumen persistente configurado. Esto evita que Prometheus deje de funcionar si el volumen se llena por completo debido a un pico inesperado en la ingesta de métricas.
-   * *Configuración aplicada en `values.yaml`*: Para nuestro PVC de `20Gi`, ajustamos `retentionSize: "16GB"` (y `retention: "15d"`).
+   * *Configuración aplicada en `values.yaml`*: Para nuestro PVC de `20Gi`, ajustamos `retentionSize: "16GB"` (y `retention: "31d"`).
 
 2. **Bloques de Compactación (Compaction)**:
    * Prometheus escribe datos en memoria en bloques de 2 horas. Luego, los escribe en disco. No cambies los intervalos de compactación a menos que seas un usuario experto, ya que alterar esto puede incrementar drásticamente el consumo de E/S de disco.

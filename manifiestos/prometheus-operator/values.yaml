@@ -1,5 +1,5 @@
 # ==============================================================================
-# VALORES DE HELM OPTIMIZADOS PARA KUBE-PROMETHEUS-STACK (PRODUCTION READY)
+# VALORES DE HELM OPTIMIZADOS PARA KUBE-PROMETHEUS-STACK (LABORATORIO)
 # Cluster: labs.iximiuz | CNI: Cilium | Exposición: Gateway API
 # ==============================================================================
 
@@ -14,7 +14,7 @@ global:
 # ------------------------------------------------------------------------------
 prometheus:
   enabled: true
-  
+
   # Deshabilitar la creación de un Ingress clásico (usaremos Gateway API)
   ingress:
     enabled: false
@@ -23,10 +23,19 @@ prometheus:
     # Intervalos de recolección y evaluación global de métricas
     scrapeInterval: "30s"
     evaluationInterval: "30s"
-    
+
     # Políticas de retención de la base de datos de series temporales (TSDB)
-    retention: "15d"
-    retentionSize: "16GB" # Protección para no saturar el disco (ajustar al 80% del PVC)
+    retention: "31d"
+    retentionSize: "16GB"  # Protección para no saturar el disco (ajustar al 80% del PVC)
+
+    # Descubrir todos los ServiceMonitors, PodMonitors y PrometheusRules del clúster (Labs 06-10)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+
+    # Habilitar almacenamiento de Exemplars en memoria para correlacionar Métricas -> Trazas (Lab 08)
+    enableFeatures:
+      - exemplar-storage
 
     # Políticas de Seguridad: Ejecución estrictamente no-root
     securityContext:
@@ -61,7 +70,7 @@ prometheus:
 # ------------------------------------------------------------------------------
 grafana:
   enabled: true
-  
+
   # Deshabilitar Ingress tradicional
   ingress:
     enabled: false
@@ -97,7 +106,7 @@ grafana:
       labelValue: "1"
       searchNamespace: "monitoring"
       provider:
-        allowUiUpdates: false # Forzar GitOps: Tableros de ConfigMaps no editables desde la UI
+        allowUiUpdates: false  # Forzar GitOps: Tableros de ConfigMaps no editables desde la UI
     datasources:
       enabled: true
       # Busca ConfigMaps de fuentes de datos etiquetadas con grafana_datasource=1
@@ -110,7 +119,7 @@ grafana:
 # ------------------------------------------------------------------------------
 alertmanager:
   enabled: true
-  
+
   # Deshabilitar Ingress tradicional
   ingress:
     enabled: false
@@ -173,10 +182,10 @@ prometheus-node-exporter:
 
 # Desactivar componentes internos inaccesibles en playgrounds / Kind o reemplazados por Cilium eBPF
 kubeProxy:
-  enabled: false # En clusters con Cilium eBPF (kube-proxy replacement), kube-proxy está deshabilitado
+  enabled: false  # En clusters con Cilium eBPF (kube-proxy replacement), kube-proxy está deshabilitado
 kubeControllerManager:
-  enabled: false # Escucha en 127.0.0.1 en entornos de laboratorio; evita falsos targets DOWN
+  enabled: false  # Escucha en 127.0.0.1 en entornos de laboratorio; evita falsos targets DOWN
 kubeScheduler:
-  enabled: false # Escucha en 127.0.0.1 en entornos de laboratorio; evita falsos targets DOWN
+  enabled: false  # Escucha en 127.0.0.1 en entornos de laboratorio; evita falsos targets DOWN
 kubeEtcd:
-  enabled: false # Requiere certificados mTLS del control-plane; habilitar solo si expones métricas de etcd
+  enabled: false  # Requiere certificados mTLS del control-plane; habilitar solo si expones métricas de etcd

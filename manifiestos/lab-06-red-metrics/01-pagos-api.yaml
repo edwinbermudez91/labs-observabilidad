@@ -1,0 +1,210 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-app
+  labels:
+    kubernetes.io/metadata.name: demo-app
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pagos-api-code
+  namespace: demo-app
+data:
+  app.py: |
+    import json
+    import os
+    import random
+    import secrets
+    import threading
+    import time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import parse_qs, urlparse
+
+    BUCKETS = [0.05, 0.1, 0.25, 0.5, 1.0, 2.5]
+    COUNTS = {"200": 0, "500": 0}
+    HIST_BUCKETS = {b: 0 for b in BUCKETS}
+    HIST_SUM = 0.0
+    HIST_COUNT = 0
+    METRICS_LOCK = threading.Lock()
+    POD_NAME = os.environ.get("POD_NAME", "pagos-api-local")
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            return
+
+        def do_GET(self):
+            global HIST_SUM, HIST_COUNT
+            parsed = urlparse(self.path)
+
+            if parsed.path == "/healthz":
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
+                return
+
+            if parsed.path == "/metrics":
+                with METRICS_LOCK:
+                    lines = [
+                        "# HELP pagos_http_requests_total Total de peticiones HTTP procesadas por pagos-api.",
+                        "# TYPE pagos_http_requests_total counter",
+                        f'pagos_http_requests_total{{service="pagos-api",method="GET",path="/orders",status="200"}} {COUNTS["200"]}',
+                        f'pagos_http_requests_total{{service="pagos-api",method="GET",path="/orders",status="500"}} {COUNTS["500"]}',
+                        "# HELP pagos_http_request_duration_seconds Latencia HTTP en segundos de pagos-api.",
+                        "# TYPE pagos_http_request_duration_seconds histogram",
+                    ]
+                    for b in BUCKETS:
+                        lines.append(
+                            f'pagos_http_request_duration_seconds_bucket{{service="pagos-api",path="/orders",le="{b}"}} {HIST_BUCKETS[b]}'
+                        )
+                    lines.append(
+                        f'pagos_http_request_duration_seconds_bucket{{service="pagos-api",path="/orders",le="+Inf"}} {HIST_COUNT}'
+                    )
+                    lines.append(f'pagos_http_request_duration_seconds_sum{{service="pagos-api",path="/orders"}} {HIST_SUM:.6f}')
+                    lines.append(f'pagos_http_request_duration_seconds_count{{service="pagos-api",path="/orders"}} {HIST_COUNT}')
+                body = ("\n".join(lines) + "\n").encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+
+            if parsed.path == "/orders":
+                qs = parse_qs(parsed.query)
+                force_fail = qs.get("fail", ["false"])[0].lower() in ("1", "true", "yes")
+                try:
+                    slow_ms = min(3000, int(qs.get("slow_ms", ["0"])[0]))
+                except ValueError:
+                    self.send_error(400, "Invalid slow_ms")
+                    return
+                trace_id = self.headers.get("X-Trace-Id") or secrets.token_hex(16)
+
+                start = time.perf_counter()
+                if slow_ms > 0:
+                    time.sleep(slow_ms / 1000.0)
+                else:
+                    time.sleep(random.uniform(0.015, 0.095) if not force_fail else random.uniform(0.18, 0.42))
+                elapsed = time.perf_counter() - start
+
+                status_code = 500 if force_fail else 200
+                with METRICS_LOCK:
+                    COUNTS[str(status_code)] += 1
+                    HIST_COUNT += 1
+                    HIST_SUM += elapsed
+                    for b in BUCKETS:
+                        if elapsed <= b:
+                            HIST_BUCKETS[b] += 1
+
+                event = {
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "level": "error" if force_fail else "info",
+                    "service": "pagos-api",
+                    "pod": POD_NAME,
+                    "method": "GET",
+                    "path": "/orders",
+                    "status": status_code,
+                    "latency_ms": round(elapsed * 1000, 2),
+                    "trace_id": trace_id,
+                    "msg": "db_connection_timeout simulated" if force_fail else "order processed",
+                }
+                print(json.dumps(event), flush=True)
+
+                resp = json.dumps({"ok": not force_fail, "status": status_code, "trace_id": trace_id, "latency_ms": event["latency_ms"]}).encode("utf-8")
+                self.send_response(status_code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+                return
+
+            self.send_response(404)
+            self.end_headers()
+
+    if __name__ == "__main__":
+        print(json.dumps({"level": "info", "service": "pagos-api", "msg": "listening on :8080"}), flush=True)
+        ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pagos-api
+  namespace: demo-app
+  labels:
+    app: pagos-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pagos-api
+  template:
+    metadata:
+      labels:
+        app: pagos-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: pagos-api
+        image: python:3.12.10-alpine3.21
+        command: ["python3", "-u", "/app/app.py"]
+        ports:
+        - name: http-metrics
+          containerPort: 8080
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "200m"
+            memory: "128Mi"
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 3
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+        - name: code
+          mountPath: /app
+          readOnly: true
+      volumes:
+      - name: code
+        configMap:
+          name: pagos-api-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pagos-api
+  namespace: demo-app
+  labels:
+    app: pagos-api
+spec:
+  selector:
+    app: pagos-api
+  ports:
+  - name: http-metrics
+    port: 8080
+    targetPort: http-metrics

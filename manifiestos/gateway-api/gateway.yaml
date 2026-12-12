@@ -8,7 +8,7 @@ metadata:
 spec:
   # Utiliza la clase de Gateway provista por el CNI de Cilium
   gatewayClassName: cilium
-  
+
   listeners:
   - name: http-listener
     port: 80

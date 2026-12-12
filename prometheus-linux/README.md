@@ -1,6 +1,6 @@
 # Guía de Instalación y Arquitectura de Prometheus en Servidores Linux
 
-Este directorio contiene los recursos y scripts necesarios para desplegar **Prometheus** y **Node Exporter** en un entorno de servidor Linux (VM o Bare-Metal) de manera automatizada, robusta y segura para producción.
+Este directorio contiene los recursos y scripts necesarios para desplegar **Prometheus** y **Node Exporter** en un entorno de servidor Linux (VM o Bare-Metal) de forma automatizada para el laboratorio.
 
 ---
 
@@ -94,7 +94,7 @@ El script adjunto [install.sh](./install.sh) automatiza por completo este proces
 ### Requisitos Previos
 * Acceso con permisos de administrador (`sudo` o `root`).
 * Conexión a Internet activa en el servidor para descargar los binarios de GitHub.
-* Herramientas básicas instaladas: `curl`, `tar`.
+* Linux con systemd activo, `curl`, `tar`, `sha256sum`, `install`, `getent`, `useradd` y `groupadd`.
 
 ### Paso 1: Clonar/Copiar el script a tu servidor
 Puedes clonar el repositorio o copiar el archivo [install.sh](./install.sh) junto con [prometheus.yml](./prometheus.yml) a tu servidor Linux.
@@ -125,43 +125,19 @@ systemctl status node_exporter
 
 ## 4. Operación y Mantenimiento
 
-### Abrir Puertos en el Firewall (Opcional)
-Si tu servidor utiliza un firewall activo, debes permitir el tráfico para poder visualizar las métricas externamente.
+### Acceso y recarga
 
-**Con UFW (Ubuntu/Debian):**
-```bash
-# Permitir acceso al panel de Prometheus (Puerto 9090)
-sudo ufw allow 9090/tcp comment 'Prometheus UI'
-
-# Permitir acceso a Node Exporter (Puerto 9100) - Solo se recomienda para depuración o si Prometheus está en otro host
-sudo ufw allow 9100/tcp comment 'Node Exporter Metrics'
-
-# Recargar el firewall
-sudo ufw reload
-```
-
-**Con Firewalld (CentOS/Rocky Linux):**
-```bash
-sudo firewall-cmd --permanent --add-port=9090/tcp
-sudo firewall-cmd --permanent --add-port=9100/tcp
-sudo firewall-cmd --reload
-```
-
-> [!WARNING]
-> En entornos de producción reales, **NUNCA** expongas el puerto `9100` (Node Exporter) a Internet sin protección. Se aconseja permitir las conexiones a este puerto únicamente desde la dirección IP específica donde reside tu servidor de Prometheus.
-
----
-
-### Cómo Recargar la Configuración Dinámicamente
-Si realizas modificaciones en `/etc/prometheus/prometheus.yml` (por ejemplo, agregando un nuevo objetivo de raspado o una nueva regla de alertas), **no necesitas reiniciar el servicio completo** (evitando caídas y pérdida de scrapeos).
-
-Prometheus permite recargar la configuración en caliente a través de una petición HTTP POST:
+Ambos servicios escuchan en IPv4 local. Desde otro equipo usa un túnel SSH y abre `http://127.0.0.1:9090` en el navegador.
 
 ```bash
-curl -X POST http://localhost:9090/-/reload
+ssh -N -L 9090:127.0.0.1:9090 usuario@servidor
 ```
 
-*Nota: El script de Systemd ya incluye el flag `--web.enable-lifecycle` habilitado por defecto, permitiendo que esta recarga dinámica funcione sin problemas.*
+El instalador verifica las dos descargas mediante SHA-256, conserva la configuración existente y reinicia ambos servicios. Para actualizar versiones, renueva las cuatro sumas desde las publicaciones oficiales. Para recargar cambios posteriores sin reiniciar, ejecuta en el servidor:
+
+```bash
+sudo promtool check config /etc/prometheus/prometheus.yml && sudo systemctl reload prometheus
+```
 
 ---
 
@@ -184,6 +160,6 @@ Para completar tu pila de observabilidad, puedes agregar este servidor de Promet
 
 1. Ve a **Connections** > **Data Sources** en tu panel de Grafana.
 2. Haz clic en **Add data source** y selecciona **Prometheus**.
-3. En la sección **Connection**, introduce la URL de tu servidor Linux: `http://<IP-DE-TU-SERVIDOR>:9090`.
+3. En la sección **Connection**, introduce la URL desde el proceso de Grafana (debe compartir host o disponer del túnel): `http://127.0.0.1:9090`.
 4. Haz clic en **Save & test**.
 5. **Importar Dashboard Recomendado**: Para visualizar el estado del hardware de este servidor Linux al instante, te sugerimos importar el Dashboard Oficial **Node Exporter Full** utilizando el ID `1860`.

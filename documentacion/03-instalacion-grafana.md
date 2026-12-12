@@ -22,7 +22,7 @@ flowchart LR
 
     subgraph GrafPod ["📦 Pod de Grafana (UID 472 non-root)"]
         SC["🔍 2️⃣ Contenedor Sidecar (k8s-sidecar)"]:::pod
-        VOL[("📂 /var/lib/grafana/dashboards")]:::pod
+        VOL[("📂 /tmp/dashboards")]:::pod
         GF["📊 3️⃣ Contenedor Grafana (:3000)"]:::pod
     end
 
@@ -47,7 +47,7 @@ Para evitar esto, implementamos un enfoque GitOps utilizando un **Sidecar de Kub
    labels:
      grafana_dashboard: "1"
    ```
-3. Cuando detecta un ConfigMap con esa etiqueta, extrae el archivo JSON del dashboard y lo inyecta dinámicamente en el directorio de trabajo de Grafana (`/var/lib/grafana/dashboards`).
+3. Cuando detecta un ConfigMap con esa etiqueta, extrae el archivo JSON del dashboard y lo inyecta dinámicamente en el directorio de trabajo de Grafana (`/tmp/dashboards`).
 4. Grafana recarga el tablero automáticamente **sin necesidad de reiniciar**.
 
 ### Ejemplo de ConfigMap para un Dashboard

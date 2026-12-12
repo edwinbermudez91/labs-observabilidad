@@ -1,0 +1,13 @@
+route:
+  receiver: descarte
+  routes:
+    - receiver: guardia
+      matchers: ['severity="critical"']
+      group_by: [alertname, service]
+      group_wait: 2s
+receivers:
+  - name: descarte
+  - name: guardia
+    webhook_configs:
+      - url: http://receptor:8080/
+        send_resolved: true

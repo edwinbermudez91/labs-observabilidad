@@ -1,0 +1,23 @@
+# ==============================================================================
+# VALORES HELM PARA HABILITAR CILIUM HUBBLE + MÉTRICAS PROMETHEUS EN KUBE-SYSTEM
+# Uso: helm upgrade cilium cilium/cilium -n kube-system --reuse-values -f 01-cilium-hubble-values.yaml
+# ==============================================================================
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+  metrics:
+    enableOpenMetrics: true
+    serviceMonitor:
+      enabled: true
+      labels:
+        release: prometheus-stack
+    enabled:
+      - dns:query;ignoreAAAA
+      - drop
+      - tcp
+      - flow
+      - icmp
+      - httpV2:exemplars=true;labelsContext=source_ip,source_namespace,source_workload,destination_ip,destination_namespace,destination_workload,traffic_direction

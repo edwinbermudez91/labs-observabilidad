@@ -1,0 +1,25 @@
+# Compatibilidad y diagnóstico
+
+La columna de recursos indica una reserva recomendada para el entorno de práctica. Los recursos de los labs acumulativos se comparten. Kind se probó con 8 GB asignados a Docker.
+
+| Labs | Versiones de referencia | CPU / RAM recomendadas | Disco |
+|---|---|---|---|
+| 01–04, 06, 10 | Kubernetes 1.34, Gateway API 1.5.1, Cilium 1.20.5, kube-prometheus-stack 94.2.0 | 4 CPU / 8 GiB para la pila | 27 GiB en PVC para la pila |
+| 05 | Prometheus 2.52.0 y Node Exporter 1.8.1, systemd, amd64 o arm64 | 2 CPU / 2 GiB | 10 GiB iniciales |
+| 07–08 | Loki 7.7.0, Alloy 1.16.1, Tempo 3.2.2, Collector 0.114.0 | Dentro de la reserva de Kind | 10 GiB adicionales en PVC |
+| 09 | Cilium 1.20.5 y Tetragon 1.8.0 | Dentro de la reserva de Kind | Almacenamiento de logs del nodo |
+| 11–13 | La pila base más cert-manager y Argo CD compatibles con Kubernetes 1.34 | 2 CPU / 3 GiB adicionales | 2 GiB de margen |
+| 14 | Docker Compose, Thanos y MinIO indicados en la guía | 2 CPU / 3 GiB adicionales | 10 GiB iniciales |
+| 15–18 | SDK y herramientas que indica cada guía | 2 CPU / 3 GiB adicionales si se ejecutan juntos | 5 GiB iniciales |
+
+| Componente | Qué comprobar |
+|---|---|
+| Prometheus | Si faltan destinos, comprueba el ServiceMonitor, EndpointSlices, labels y conectividad. Consulta `/api/v1/targets`. |
+| Grafana | Revisa los logs de los sidecars y las etiquetas de ConfigMaps si faltan tableros o fuentes de datos. |
+| Gateway | Consulta las condiciones Accepted, ResolvedRefs y Programmed. En Kind, comprueba el pool de IP y las cabeceras Host. |
+| Linux | Usa `journalctl -u prometheus -u node_exporter` y comprueba ambos puertos desde loopback. |
+| Loki y Alloy | Revisa los logs de Alloy, el RBAC de lectura de pods y la consulta `{namespace="demo-app"}`. |
+| Collector y Tempo | Revisa fallos de exportación, endpoints OTLP y que el puerto 3200 responda a la búsqueda por ID. |
+| Cilium y Tetragon | Revisa el estado del agente, Relay y ServiceMonitor. En Tetragon consulta el contenedor export-stdout. |
+| SLO y Alertmanager | Comprueba volumen de tráfico, salud de reglas y estados pending/firing antes de revisar la entrega. |
+| Labs avanzados | Usa las secciones de verificación y limpieza de cada guía. |

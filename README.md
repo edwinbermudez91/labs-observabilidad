@@ -7,11 +7,11 @@
 ![Gateway API](https://img.shields.io/badge/Gateway_API-0D9488?style=flat-square&logo=kubernetes&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux_Systemd-FCC624?style=flat-square&logo=linux&logoColor=black)
 
-Repositorio práctico (*hands-on*) de **Observabilidad, Seguridad de Red con eBPF y Exposición Moderna de Servicios**, diseñado para desplegar pilas listas para producción tanto en **Kubernetes (`labs.iximiuz` / Kind / Cloud)** como en **servidores Linux (VM / Bare-Metal)**.
+Repositorio práctico (*hands-on*) de **Observabilidad, Seguridad de Red con eBPF y Exposición Moderna de Servicios**, diseñado para practicar con despliegues de laboratorio tanto en **Kubernetes (`labs.iximiuz` / Kind / Cloud)** como en **servidores Linux (VM / Bare-Metal)**.
 
 ---
 
-## 🧭 Rutas de Aprendizaje Incluidas
+## 🧭 Ruta base de aprendizaje (labs 01 al 10)
 
 | Ruta | Laboratorio / Guía | Qué vas a construir y aprender |
 | :---: | :--- | :--- |
@@ -19,7 +19,12 @@ Repositorio práctico (*hands-on*) de **Observabilidad, Seguridad de Red con eBP
 | **☸️ K8s · 02** | [**02. Prometheus Operator & TSDB**](documentacion/02-instalacion-prometheus.md) | Despliegue con Helm (`kube-prometheus-stack`), almacenamiento persistente (`StorageClass` + `PV/PVC`), límites anti-`OOMKilled` y **Regla del 80%** en TSDB. |
 | **☸️ K8s · 03** | [**03. Grafana & Dashboards as Code**](documentacion/03-instalacion-grafana.md) | Ejecución `non-root` (`UID 472`), persistencia y aprovisionamiento GitOps en caliente mediante `k8s-sidecar` (`grafana_dashboard: "1"`). |
 | **☸️ K8s · 04** | [**04. Exposición con Gateway API & Cilium**](documentacion/04-exposicion-gateway-api.md) | Modelo de **3 Roles** (`GatewayClass` → `Gateway` → `HTTPRoute`) con Envoy + eBPF sin controladores Ingress heredados. |
-| **🐧 Linux · 05** | [**05. Prometheus & Node Exporter en Linux**](prometheus-linux/README.md) | Instalación automatizada ([`install.sh`](prometheus-linux/install.sh)), usuarios sin shell, *hardening* en `systemd`, validación con `promtool` y recarga en caliente (`/-/reload`). |
+| **🐧 Linux · 05** | [**05. Prometheus & Node Exporter en Linux**](prometheus-linux/README.md) | Instalación automatizada ([`install.sh`](prometheus-linux/install.sh)), usuarios sin shell, *hardening* en `systemd`, validación con `promtool` y recarga con `systemctl reload`. |
+| **🐍 App · 06** | [**06. Instrumentación RED, ServiceMonitor y Alertas**](documentacion/06-instrumentacion-red-alertas.md) | Microservicio `pagos-api` (`PSS: restricted`), métricas **RED** (*Rate, Errors, Duration*), `ServiceMonitor`, `PrometheusRule` y Dashboard GitOps. |
+| **📜 Logs · 07** | [**07. Centralización de Logs con Loki & Alloy**](documentacion/07-logs-loki-alloy.md) | Despliegue de **Grafana Loki** (`TSDB v13`) + **Grafana Alloy**, regla de oro de baja cardinalidad y consultas **LogQL**. |
+| **⏱️ Trazas · 08** | [**08. Trazas Distribuidas con OTel & Tempo**](documentacion/08-trazas-otel-tempo.md) | Pipeline de **OpenTelemetry Collector**, **Grafana Tempo** y correlación en 1 clic `Logs ↔ Trazas` mediante `trace_id`. |
+| **🐝 eBPF · 09** | [**09. Red y Kernel con Cilium Hubble & Tetragon**](documentacion/09-ebpf-hubble-tetragon.md) | Flujos L3/L4/L7 y paquetes `DROPPED` en **Hubble** (`ReferenceGrant` Gateway API) + detección de accesos a `/etc/passwd` y `/etc/shadow` con **Tetragon**. |
+| **🎯 SRE · 10** | [**10. Ingeniería SRE: SLOs, Error Budget y Burn-Rate**](documentacion/10-sre-slos-burn-rate.md) | `SLI`/`SLO` del `99.9%` (`0.1% de solicitudes fallidas en 30 días`), alertas **Multi-Window Burn-Rate** (`14.4x` Fast / `6x` Slow) y tablero ejecutivo de Error Budget. |
 
 ---
 
@@ -86,18 +91,21 @@ labs-observabilidad/
 │   ├── 01-introduccion-y-arquitectura.md   # Modelo Pull, CRDs del Operator y flujo en 6 pasos
 │   ├── 02-instalacion-prometheus.md        # Helm values, StorageClass/PVs y Regla del 80% TSDB
 │   ├── 03-instalacion-grafana.md           # Dashboards as Code (Sidecar GitOps) y seguridad UID 472
-│   └── 04-exposicion-gateway-api.md        # Modelo de 3 roles Gateway API con Cilium Envoy
+│   ├── 04-exposicion-gateway-api.md        # Modelo de 3 roles Gateway API con Cilium Envoy
+│   ├── 06-instrumentacion-red-alertas.md   # Método RED, ServiceMonitor, PrometheusRule y Caos
+│   ├── 07-logs-loki-alloy.md               # Grafana Loki + Alloy y consultas LogQL
+│   ├── 08-trazas-otel-tempo.md             # OpenTelemetry Collector + Tempo (Logs <-> Trazas)
+│   ├── 09-ebpf-hubble-tetragon.md          # Cilium Hubble (DROPPED) + Tetragon (Kernel Security)
+│   └── 10-sre-slos-burn-rate.md            # SLIs, SLO 99.9%, Error Budget y alertas Burn-Rate
 ├── manifiestos/
-│   ├── prometheus-operator/
-│   │   ├── namespace.yaml                  # Namespace 'monitoring' con etiquetas PodSecurity
-│   │   ├── localhost-storage.yaml          # StorageClass 'localhost' + PVs (20Gi, 5Gi, 2Gi)
-│   │   └── values.yaml                     # Configuración optimizada de kube-prometheus-stack
-│   ├── seguridad/
-│   │   └── cilium-network-policies.yaml    # Zero-Trust L3/L4 por identidad (default-deny + allow)
-│   └── gateway-api/
-│       ├── gateway.yaml                    # GatewayClass 'cilium' en puerto 80
-│       ├── prometheus-route.yaml           # HTTPRoute para prometheus.labs.iximiuz
-│       └── grafana-route.yaml              # HTTPRoute para grafana.labs.iximiuz
+│   ├── prometheus-operator/                # Namespace, StorageClass/PVs y values.yaml de Helm
+│   ├── seguridad/                          # CiliumNetworkPolicy Zero-Trust (Prometheus/Loki/Tempo/OTel)
+│   ├── gateway-api/                        # GatewayClass 'cilium' y HTTPRoutes
+│   ├── lab-06-red-metrics/                 # pagos-api, ServiceMonitor, PrometheusRule y Dashboard RED
+│   ├── lab-07-loki-alloy/                  # Helm values de Loki/Alloy y Datasource GitOps
+│   ├── lab-08-otel-tempo/                  # Tempo values, OTel Collector, Datasource y Job OTLP
+│   ├── lab-09-ebpf-hubble-tetragon/        # Hubble values, ReferenceGrant y Tetragon TracingPolicy
+│   └── lab-10-sre-slos/                    # Reglas Multi-Window Burn-Rate y Dashboard SRE SLO
 └── prometheus-linux/
     ├── install.sh                          # Instalador automatizado para Ubuntu/Debian/RHEL (amd64/arm64)
     ├── prometheus.yml                      # Configuración base con auto-monitoreo y relabeling
@@ -111,21 +119,21 @@ labs-observabilidad/
 En lugar de reglas `iptables` lineales, utilizamos **[`cilium-network-policies.yaml`](manifiestos/seguridad/cilium-network-policies.yaml)** basadas en identidades eBPF:
 - **`default-deny-all`**: Bloquea por defecto todo tráfico entrante y saliente en `monitoring`.
 - **Apertura exacta por puerto real de Pod**: Permite tráfico desde Envoy (`fromEntities: ["ingress"]`) únicamente hacia Prometheus (`:9090`) y el contenedor de Grafana (`:3000`).
-- **Principio de mínimo privilegio interno**: Grafana solo puede consultar a Prometheus (`:9090`) y al `kube-apiserver` (para su sidecar de dashboards); Prometheus solo puede raspar métricas, notificar a Alertmanager (`:9093`) y consultar el `kube-apiserver`.
+- **Principio de mínimo privilegio interno**: Grafana puede consultar a Prometheus (`:9090`), Loki (`:3100`), Tempo (`:3200`) y al `kube-apiserver` (para su sidecar de dashboards); Prometheus solo puede raspar métricas, notificar a Alertmanager (`:9093`) y consultar el `kube-apiserver`.
 
 ---
 
-## 🚀 Comienzo Rápido en Kubernetes (Orden Verificado)
+## 🚀 Comienzo Rápido en Kubernetes
 
 ```bash
 # 1. Crear el namespace y aprovisionar StorageClass + PersistentVolumes locales
 kubectl apply -f manifiestos/prometheus-operator/namespace.yaml
 kubectl apply -f manifiestos/prometheus-operator/localhost-storage.yaml
 
-# 2. Desplegar kube-prometheus-stack con Helm y valores de producción
+# 2. Desplegar kube-prometheus-stack con Helm y valores de laboratorio
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm repo update
-helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-stack \
+helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-stack --version 94.2.0 \
   --namespace monitoring \
   -f manifiestos/prometheus-operator/values.yaml
 
@@ -135,7 +143,8 @@ kubectl get pods,pvc -n monitoring
 # 4. Aplicar políticas Zero-Trust de Cilium
 kubectl apply -f manifiestos/seguridad/cilium-network-policies.yaml
 
-# 5. Exponer Prometheus y Grafana mediante Cilium Gateway API
+# 5. Opcional, solo en redes de laboratorio aisladas y sin acceso público.
+# Exponer Prometheus y Grafana mediante Cilium Gateway API
 kubectl apply -f manifiestos/gateway-api/gateway.yaml
 kubectl apply -f manifiestos/gateway-api/prometheus-route.yaml
 kubectl apply -f manifiestos/gateway-api/grafana-route.yaml
@@ -152,13 +161,78 @@ sudo ./install.sh
 
 ---
 
-## 🗺️ Roadmap de Próximos Laboratorios y Proyectos
+## Validación y automatización
 
-Evolución planificada hacia **Observabilidad Full-Stack (Métricas + Logs + Trazas + eBPF)**:
+Requisitos de validación local: Python 3.9+, Make, Git, Helm, `promtool` 2.52.0, Kubeconform 0.7.0 y Gitleaks 8.24.3. El [workflow](.github/workflows/validacion.yml) muestra la instalación de las herramientas en Linux. La comprobación de esquemas y los charts necesitan conexión a Internet.
 
-- [ ] **Lab 06 — Instrumentación de Apps y Custom Metrics (`ServiceMonitor` + `PrometheusRule`)**: Microservicio de ejemplo exponiendo métricas RED (*Rate, Errors, Duration*) + alerta real en Alertmanager.
-- [ ] **Lab 07 — Centralización de Logs con Grafana Loki & Grafana Alloy**: Correlación directa de métricas a logs sin salir de Grafana.
-- [ ] **Lab 08 — Trazas Distribuidas con OpenTelemetry Collector & Grafana Tempo**: Seguimiento extremo a extremo (*Metrics ↔ Logs ↔ Traces* con Exemplars).
-- [ ] **Lab 09 — Observabilidad de Red y Seguridad en Kernel con Cilium Hubble & Tetragon (eBPF)**: Mapa de servicio en vivo, flujos bloqueados por `CiliumNetworkPolicy` y detección de procesos sospechosos.
-- [ ] **Lab 10 — Ingeniería SRE: SLOs, Error Budgets y Multi-Window Burn-Rate Alerts**: Alertas accionables basadas en impacto al usuario en lugar de umbrales estáticos de CPU.
-- [ ] **Proyecto Integrador — Plataforma LGTM + TLS Automático (`cert-manager` + Gateway API HTTPS)**: Pila completa *Logs, Grafana, Tempo, Mimir/Thanos* asegurada con TLS en `Gateway` `:443` y desplegada vía **Argo CD GitOps**.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+make validate
+```
+
+| Comando | Alcance |
+|---|---|
+| `make lint` | ShellCheck, yamllint y espacios en el diff de Git. |
+| `make test` | Enlaces, paneles, integración HTTP local, configuración Linux y reglas RED y SLO con promtool. |
+| `make schemas` | Kubeconform estricto para recursos nativos de Kubernetes 1.34. Los tipos personalizados se validan al desplegar sus CRD en Kind. |
+| `make charts` | Genera localmente las plantillas de los [seis charts con versión fija](scripts/charts.sh). |
+| `make secrets` | Gitleaks sobre el directorio y el historial disponible con los valores redactados. |
+
+GitHub Actions ejecuta estas comprobaciones en cada push y pull request. Al lanzar el workflow manualmente se añaden las pruebas en Kind y la instalación con systemd en un runner Linux desechable. Dependabot revisa las dependencias Python y GitHub Actions semanalmente.
+
+### Laboratorio completo en Kind
+
+Requiere Docker en ejecución, Kind 0.33.0, kubectl, Helm y Python con PyYAML. El entorno de prueba utilizó 8 GB de RAM asignados a Docker. Ejecuta los comandos desde la raíz del repositorio.
+
+```bash
+make install
+KUBECONFIG="$PWD/.lab-kind/kubeconfig" kubectl get pods -A
+make smoke
+```
+
+`make install` crea el clúster dedicado `labs-observabilidad`, despliega los componentes y ejecuta la prueba de integración. Usa almacenamiento dinámico de Kind. La IP de documentación `192.0.2.10` permite programar el Gateway dentro del laboratorio. Las pruebas acceden por el Service interno. No se necesita publicar puertos del host. Reserva las rutas HTTP para este entorno aislado. El Lab 05 se instala por separado en Linux.
+
+`make smoke` repite las comprobaciones de scraping y rutas HTTP y genera pedidos, incluidos fallos simulados. Busca el mismo identificador en Loki y Tempo. Si se interrumpe la instalación después de crear el clúster, ejecuta `scripts/charts.sh install` y luego `make smoke`.
+
+**Limpieza:** `make clean` elimina el clúster dedicado y sus volúmenes locales tras comprobar su contexto y el UID del namespace `kube-system`. Conserva la configuración de los demás clústeres.
+
+Con el Lab 06 desplegado, usa `scripts/carga.sh normal`, `errores`, `latencia` o `slo` para generar tráfico. Verifica primero el contexto de `kubectl`. Los tres últimos modos pueden activar alertas.
+
+## 🗺️ Estado de Laboratorios y Próximos Proyectos Integradores
+
+Evolución completa hacia **Observabilidad Full-Stack (Métricas + Logs + Trazas + eBPF + SRE)**:
+
+- [x] **Lab 06 — Instrumentación de Apps y Custom Metrics (`ServiceMonitor` + `PrometheusRule`)**: Microservicio `pagos-api` exponiendo métricas RED (*Rate, Errors, Duration*) + alerta real y Dashboard GitOps.
+- [x] **Lab 07 — Centralización de Logs con Grafana Loki & Grafana Alloy**: Correlación directa de métricas a logs con **LogQL** sin salir de Grafana.
+- [x] **Lab 08 — Trazas Distribuidas con OpenTelemetry Collector & Grafana Tempo**: Seguimiento extremo a extremo (*Logs ↔ Traces* con `trace_id` compartido).
+- [x] **Lab 09 — Observabilidad de Red y Seguridad en Kernel con Cilium Hubble & Tetragon (eBPF)**: Flujos bloqueados por `CiliumNetworkPolicy`, `ReferenceGrant` y detección de acceso a archivos sensibles.
+- [x] **Lab 10 — Ingeniería SRE: SLOs, Error Budgets y Multi-Window Burn-Rate Alerts**: Alertas accionables `14.4x`/`6x` basadas en presupuesto de error (`99.9%`).
+- [ ] **Proyecto Integrador A — Plataforma LGTM + TLS Automático (`cert-manager` + Gateway API HTTPS + Argo CD)**: Despliegue GitOps 100% declarativo con TLS en `:443`.
+- [ ] **Proyecto Integrador B — Chaos & Observability GameDay**: 3 escenarios rotos guiados para diagnosticar en menos de 10 minutos con las 3 señales + Hubble.
+- [ ] **Proyecto Integrador C — Retención Multi-Mes y Alta Disponibilidad (`Thanos` / `Grafana Mimir` + S3/MinIO)**: Deduplicación de réplicas de Prometheus sobre Object Storage.
+
+## Laboratorios avanzados
+
+Estas prácticas amplían la instalación base con componentes opcionales. Los scripts, manifiestos y aplicaciones están en [laboratorios/](laboratorios/). Ejecuta cada práctica desde la raíz con el kubeconfig de tu entorno de prueba. Cada guía indica los requisitos, la comprobación esperada y la limpieza.
+
+- [Lab 11 · HTTPS con cert-manager y Gateway API](documentacion/11-https-cert-manager.md)
+- [Lab 12 · Alertmanager y notificaciones](documentacion/12-alertmanager.md)
+- [Lab 13 · GitOps con Argo CD](documentacion/13-argocd.md)
+- [Lab 14 · Alta disponibilidad con Thanos y MinIO](documentacion/14-thanos-minio.md)
+- [Lab 15 · OpenTelemetry en Python y Java](documentacion/15-otel-python-java.md)
+- [Lab 16 · Observability GameDay](documentacion/16-gameday.md)
+- [Lab 17 · Profiling continuo con Pyroscope](documentacion/17-pyroscope.md)
+- [Lab 18 · FinOps con OpenCost](documentacion/18-opencost.md)
+
+## Mantenimiento
+
+- [Cómo contribuir](CONTRIBUTING.md)
+- [Reporte de vulnerabilidades](SECURITY.md)
+- [Registro de cambios](CHANGELOG.md)
+- [Compatibilidad, recursos y diagnóstico](documentacion/compatibilidad-y-diagnostico.md)
+
+## Licencia
+
+Este repositorio se distribuye bajo la [licencia MIT](LICENSE).

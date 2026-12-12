@@ -10,16 +10,16 @@ spec:
   parentRefs:
   - name: monitoring-gateway
     namespace: monitoring
-    
+
   # Hostname DNS asignado para acceder a la interfaz web de Grafana
   hostnames:
   - "grafana.labs.iximiuz"
-  
+
   rules:
   - matches:
     - path:
         type: PathPrefix
         value: /
     backendRefs:
-    - name: prometheus-stack-grafana # Nombre del servicio generado por Helm release 'prometheus-stack'
-      port: 80 # Puerto expuesto por el servicio de Grafana
+    - name: prometheus-stack-grafana  # Nombre del servicio generado por Helm release 'prometheus-stack'
+      port: 80  # Puerto expuesto por el servicio de Grafana

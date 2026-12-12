@@ -1,0 +1,15 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: lab18-opencost, namespace: monitoring}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": opencost
+            app.kubernetes.io/name: opencost
+      toPorts:
+        - ports:
+            - {port: "9090", protocol: TCP}

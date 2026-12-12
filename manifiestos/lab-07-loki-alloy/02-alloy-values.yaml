@@ -1,0 +1,60 @@
+# ==============================================================================
+# GRAFANA ALLOY — RECOLECTOR MODERNO DE LOGS DE PODS HACIA LOKI
+# ==============================================================================
+controller:
+  type: deployment
+  replicas: 1
+
+alloy:
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "256Mi"
+  configMap:
+    create: true
+    content: |
+      // 1. Descubrir los Pods del laboratorio
+      discovery.kubernetes "pods" {
+        role = "pod"
+        namespaces {
+          names = ["demo-app"]
+        }
+      }
+
+      // 2. Extraer SOLO etiquetas de baja cardinalidad (Regla de Oro de Loki)
+      discovery.relabel "pod_logs" {
+        targets = discovery.kubernetes.pods.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app"]
+          target_label  = "app"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+      }
+
+      // 3. Leer logs desde la API de Kubernetes y enviarlos a Loki
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.pod_logs.output
+        forward_to = [loki.write.local_loki.receiver]
+      }
+
+      // 4. Destino: Servicio Loki en el namespace monitoring (:3100)
+      loki.write "local_loki" {
+        endpoint {
+          url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+        }
+      }

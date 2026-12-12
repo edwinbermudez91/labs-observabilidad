@@ -1,0 +1,65 @@
+rule_files:
+  - red.yaml
+  - slo.yaml
+evaluation_interval: 15s
+tests:
+  - name: Fallos sostenidos del 10 por ciento
+    interval: 15s
+    input_series:
+      - series: 'pagos_http_requests_total{service="pagos-api",status="200"}'
+        values: '0+90x80'
+      - series: 'pagos_http_requests_total{service="pagos-api",status="500"}'
+        values: '0+10x80'
+    promql_expr_test:
+      - expr: 'slo:pagos_api:availability_1h'
+        eval_time: 10m
+        exp_samples:
+          - labels: 'slo:pagos_api:availability_1h'
+            value: 0.9
+      - expr: 'slo:pagos_api:error_budget_remaining_ratio'
+        eval_time: 10m
+        exp_samples:
+          - labels: 'slo:pagos_api:error_budget_remaining_ratio'
+            value: 0
+      - expr: 'count(ALERTS{alertname="PagosApiSLOFastBurnCritical",alertstate="firing"})'
+        eval_time: 1m
+        exp_samples: []
+      - expr: 'count(ALERTS{alertname=~"PagosApiHighErrorRate|PagosApiSLOFastBurnCritical",alertstate="firing"})'
+        eval_time: 4m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: 'count(ALERTS{alertname="PagosApiSLOSlowBurnWarning",alertstate="firing"})'
+        eval_time: 17m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: Sin tráfico
+    interval: 15s
+    input_series:
+      - series: 'pagos_http_requests_total{service="pagos-api",status="200"}'
+        values: '0+0x40'
+      - series: 'pagos_http_requests_total{service="pagos-api",status="500"}'
+        values: '0+0x40'
+    promql_expr_test:
+      - expr: 'slo:pagos_api:availability_1h or slo:pagos_api:error_budget_remaining_ratio or ALERTS'
+        eval_time: 5m
+        exp_samples: []
+  - name: Latencia alta y posterior recuperación
+    interval: 15s
+    input_series:
+      - series: 'pagos_http_request_duration_seconds_bucket{service="pagos-api",le="0.5"}'
+        values: '0+0x16 100+100x15'
+      - series: 'pagos_http_request_duration_seconds_bucket{service="pagos-api",le="1.0"}'
+        values: '0+100x32'
+      - series: 'pagos_http_request_duration_seconds_bucket{service="pagos-api",le="+Inf"}'
+        values: '0+100x32'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname="PagosApiHighLatencyP95",alertstate="firing"})'
+        eval_time: 3m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: 'ALERTS{alertname="PagosApiHighLatencyP95"}'
+        eval_time: 6m
+        exp_samples: []

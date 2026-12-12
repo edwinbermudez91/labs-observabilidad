@@ -6,9 +6,9 @@
 
 # 1. Configuración Global
 global:
-  scrape_interval:     15s # Frecuencia con la que se extraen las métricas. (Default: 1m)
-  evaluation_interval: 15s # Frecuencia con la que se evalúan las reglas de alerta y registro. (Default: 1m)
-  scrape_timeout:      10s # Tiempo límite de espera para una respuesta HTTP de scrape. (Default: 10s)
+  scrape_interval: 15s  # Frecuencia con la que se extraen las métricas. (Default: 1m)
+  evaluation_interval: 15s  # Frecuencia con la que se evalúan las reglas de alerta y registro. (Default: 1m)
+  scrape_timeout: 10s  # Tiempo límite de espera para una respuesta HTTP de scrape. (Default: 10s)
 
   # Etiquetas externas agregadas a todas las series temporales que salen de este servidor
   # (Útil si se integra con Thanos, Cortex o Prometheus federados en la nube)
@@ -49,7 +49,7 @@ scrape_configs:
     # Node Exporter expone métricas sobre el hardware y el kernel del sistema operativo
     static_configs:
       - targets: ['localhost:9100']
-    
+
     # Ejemplo de renombrado de etiquetas (relabeling) para enriquecer datos
     relabel_configs:
       - source_labels: [__address__]

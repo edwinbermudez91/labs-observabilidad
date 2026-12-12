@@ -1,0 +1,49 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pagos-api-red-rules
+  namespace: monitoring
+  labels:
+    release: prometheus-stack
+spec:
+  groups:
+  - name: pagos-api.recording.rules
+    interval: 15s
+    rules:
+    # R - Rate (peticiones por segundo)
+    - record: service:pagos_http_requests:rate1m
+      expr: sum(rate(pagos_http_requests_total{service="pagos-api"}[1m]))
+    # E - Errors (proporción 0..1 de errores HTTP 500)
+    - record: service:pagos_http_errors:ratio_rate1m
+      expr: |
+        sum(rate(pagos_http_requests_total{service="pagos-api",status=~"5.."}[1m]))
+        /
+        clamp_min(sum(rate(pagos_http_requests_total{service="pagos-api"}[1m])), 0.001)
+    # D - Duration (percentil 95 de latencia en segundos)
+    - record: service:pagos_http_duration:p95_1m
+      expr: |
+        histogram_quantile(
+          0.95,
+          sum by (le) (rate(pagos_http_request_duration_seconds_bucket{service="pagos-api"}[1m]))
+        )
+
+  - name: pagos-api.alerting.rules
+    rules:
+    - alert: PagosApiHighErrorRate
+      expr: service:pagos_http_errors:ratio_rate1m > 0.05
+      for: 1m
+      labels:
+        severity: critical
+        service: pagos-api
+      annotations:
+        summary: "Tasa de errores HTTP 5xx > 5% en pagos-api"
+        description: "El servicio pagos-api presenta {{ $value | humanizePercentage }} de respuestas 5xx durante el último minuto."
+    - alert: PagosApiHighLatencyP95
+      expr: service:pagos_http_duration:p95_1m > 0.5
+      for: 2m
+      labels:
+        severity: warning
+        service: pagos-api
+      annotations:
+        summary: "Latencia P95 elevada (> 500ms) en pagos-api"
+        description: "El percentil 95 de latencia en /orders alcanzó {{ $value | humanizeDuration }}."

@@ -1,0 +1,39 @@
+.DEFAULT_GOAL := help
+.PHONY: help validate lint test schemas charts secrets install smoke clean
+
+help:
+	@echo "validate: pruebas locales y Helm | install: crear Kind | smoke: probar Kind | clean: eliminar ese Kind"
+
+validate: lint test schemas charts secrets
+
+lint:
+	shellcheck scripts/*.sh prometheus-linux/install.sh laboratorios/*/*.sh
+	yamllint -s manifiestos prometheus-linux tests .github laboratorios
+	git diff --check
+
+test:
+	python3 scripts/validar.py -v
+	promtool check config prometheus-linux/prometheus.yml
+	python3 scripts/reglas.py
+
+schemas:
+	find manifiestos -name '*.yaml' ! -name '*values.yaml' -print0 | xargs -0 kubeconform -strict -summary -kubernetes-version 1.34.0 -skip CiliumNetworkPolicy,Gateway,HTTPRoute,ReferenceGrant,TracingPolicyNamespaced,ServiceMonitor,PrometheusRule
+
+charts:
+	scripts/charts.sh render
+
+secrets:
+	gitleaks dir --redact --no-banner .
+	gitleaks git --redact --no-banner .
+
+install:
+	scripts/cluster.sh create
+	scripts/charts.sh install
+	$(MAKE) smoke
+
+smoke:
+	scripts/cluster.sh check
+	KUBECONFIG="$(CURDIR)/.lab-kind/kubeconfig" python3 scripts/smoke.py
+
+clean:
+	scripts/cluster.sh delete

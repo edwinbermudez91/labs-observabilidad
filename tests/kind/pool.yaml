@@ -1,0 +1,12 @@
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: gateway-lab
+spec:
+  blocks:
+    - start: 192.0.2.10
+      stop: 192.0.2.10
+  serviceSelector:
+    matchLabels:
+      "io.kubernetes.service.namespace": monitoring
+      "io.kubernetes.service.name": cilium-gateway-monitoring-gateway

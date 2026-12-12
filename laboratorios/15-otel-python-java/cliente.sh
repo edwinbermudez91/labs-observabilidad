@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install opentelemetry-distro opentelemetry-exporter-otlp requests
+opentelemetry-bootstrap -a install
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:14318
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none
+OTEL_SERVICE_NAME=lab15-python opentelemetry-instrument python -c \
+  'import requests; print(requests.get("http://127.0.0.1:18015/").status_code)'

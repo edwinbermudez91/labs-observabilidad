@@ -87,14 +87,15 @@ Si configuras el cluster desde cero, recuerda que la Gateway API requiere instal
 El proceso de aprovisionamiento en el cluster es el siguiente:
 
 ```bash
-# 1. Instalar los CRDs estándar de Gateway API oficiales de Kubernetes (v1.0.0+)
-kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.0.0/standard-install.yaml
+# 1. Instalar los CRDs estándar de Gateway API oficiales de Kubernetes (v1.5.1+)
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.1/standard-install.yaml
 
 # 2. Configurar Cilium para habilitar Gateway API (ejemplo mediante Helm Upgrade de Cilium)
-# helm upgrade cilium cilium/cilium \
+# helm upgrade cilium cilium/cilium --version 1.20.5 \
 #   --namespace kube-system \
 #   --reuse-values \
 #   --set gatewayAPI.enabled=true
+# kubectl rollout restart deployment/cilium-operator -n kube-system
 ```
 
 Una vez que Cilium tiene activada la compatibilidad, gestionará de forma transparente los manifiestos que definiremos a continuación en la carpeta de `manifiestos/gateway-api/`.

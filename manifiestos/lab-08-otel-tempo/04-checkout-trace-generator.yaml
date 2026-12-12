@@ -1,0 +1,141 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: checkout-tracer-script
+  namespace: demo-app
+data:
+  trace_demo.py: |
+    import json
+    import secrets
+    import time
+    import urllib.error
+    import urllib.request
+
+    OTEL_URL = "http://otel-collector.monitoring.svc.cluster.local:4318/v1/traces"
+    PAGOS_URL = "http://pagos-api.demo-app.svc.cluster.local:8080/orders"
+
+    def send_trace(fail=False):
+        trace_id = secrets.token_hex(16)
+        root_span_id = secrets.token_hex(8)
+        api_span_id = secrets.token_hex(8)
+        db_span_id = secrets.token_hex(8)
+
+        t0 = time.time_ns()
+        url = f"{PAGOS_URL}?fail={'true' if fail else 'false'}"
+        req = urllib.request.Request(url, headers={"X-Trace-Id": trace_id})
+        status_code = 200
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                status_code = resp.status
+        except urllib.error.HTTPError as exc:
+            status_code = exc.code
+        t1 = time.time_ns()
+
+        payload = {
+            "resourceSpans": [
+                {
+                    "resource": {
+                        "attributes": [{"key": "service.name", "value": {"stringValue": "checkout-frontend"}}]
+                    },
+                    "scopeSpans": [
+                        {
+                            "spans": [
+                                {
+                                    "traceId": trace_id,
+                                    "spanId": root_span_id,
+                                    "name": "POST /checkout",
+                                    "kind": 2,
+                                    "startTimeUnixNano": str(t0),
+                                    "endTimeUnixNano": str(t1 + 5_000_000),
+                                    "status": {"code": 2 if fail else 1},
+                                }
+                            ]
+                        }
+                    ],
+                },
+                {
+                    "resource": {
+                        "attributes": [{"key": "service.name", "value": {"stringValue": "pagos-api"}}]
+                    },
+                    "scopeSpans": [
+                        {
+                            "spans": [
+                                {
+                                    "traceId": trace_id,
+                                    "spanId": api_span_id,
+                                    "parentSpanId": root_span_id,
+                                    "name": "GET /orders",
+                                    "kind": 2,
+                                    "startTimeUnixNano": str(t0 + 2_000_000),
+                                    "endTimeUnixNano": str(t1),
+                                    "attributes": [
+                                        {"key": "http.status_code", "value": {"intValue": str(status_code)}}
+                                    ],
+                                    "status": {"code": 2 if fail else 1},
+                                },
+                                {
+                                    "traceId": trace_id,
+                                    "spanId": db_span_id,
+                                    "parentSpanId": api_span_id,
+                                    "name": "SELECT orders FROM postgres",
+                                    "kind": 3,
+                                    "startTimeUnixNano": str(t0 + 8_000_000),
+                                    "endTimeUnixNano": str(t1 - 2_000_000),
+                                    "status": {
+                                        "code": 2 if fail else 1,
+                                        "message": "db_connection_timeout" if fail else "OK",
+                                    },
+                                },
+                            ]
+                        }
+                    ],
+                },
+            ]
+        }
+
+        otel_req = urllib.request.Request(
+            OTEL_URL,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        urllib.request.urlopen(otel_req, timeout=5).read()
+        print(f"trace_id={trace_id} status={status_code}", flush=True)
+
+    if __name__ == "__main__":
+        for i in range(15):
+            send_trace(fail=(i % 4 == 0))
+            time.sleep(1)
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: checkout-trace-generator
+  namespace: demo-app
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: tracer
+        image: python:3.12.10-alpine3.21
+        command: ["python3", "-u", "/scripts/trace_demo.py"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: script
+          mountPath: /scripts
+          readOnly: true
+      volumes:
+      - name: script
+        configMap:
+          name: checkout-tracer-script

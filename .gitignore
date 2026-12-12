@@ -1,12 +1,13 @@
-# Sistemas operativos
+# macOS, Windows y Linux
 .DS_Store
 .AppleDouble
 .LSOverride
 ._*
 Thumbs.db
 Desktop.ini
+.Trash-*/
 
-# Editores e IDEs
+# Editores e IDE
 .vscode/
 .idea/
 .history/
@@ -14,30 +15,124 @@ Desktop.ini
 *.swp
 *.swo
 *~
+*.orig
+*.rej
 
-# Kubernetes, Helm y credenciales
-kubeconfig
-kubeconfig.*
-*kubeconfig*
-.kube/
-*.pem
-*.key
-*.crt
+# Variables de entorno y configuración local
 .env
 .env.*
+*.env
+.envrc
+.direnv/
 !.env.example
-*secret*.yaml
-!*example*.yaml
+!.env.sample
+!.env.template
+*.local.yaml
+*.local.yml
+*.local.json
+
+# Kubernetes y Helm
+.kube/
+*kubeconfig*
+admin.conf
+super-admin.conf
+.helm/
+values-local.yaml
+values-local.yml
+values-private.yaml
+values-private.yml
 *.tgz
 
-# Temporales, logs y binarios descargados
+# Credenciales y secretos (usar solo datos ficticios en las plantillas)
+.aws/
+.azure/
+.config/gcloud/
+.docker/
+.ssh/
+.gnupg/
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+.credentials
+credentials
+credentials.*
+*credentials*.json
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+application_default_credentials.json
+.secrets/
+secrets/
+*[Ss]ecret*.yaml
+*[Ss]ecret*.yml
+*[Ss]ecret*.json
+*[Ss]ecret*.toml
+*[Ss]ecret*.env
+*.token
+*.htpasswd
+.htpasswd
+.vault-token
+*.agekey
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+!secret.example.yaml
+!secrets.example.yaml
+!secret.example.yml
+!secrets.example.yml
+!credentials.example.json
+
+# Python, entornos virtuales y pruebas
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Datos generados por los servicios de observabilidad
+/prometheus-data/
+/grafana-data/
+/loki-data/
+/tempo-data/
+/alertmanager-data/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Temporales, registros, copias de respaldo y descargas
 *.log
+*.log.*
+logs/
 *.tmp
 *.bak
+*.backup
 *.cache
+.cache/
 tmp/
 temp/
 *.tar
 *.tar.gz
 *.gz
 *.zip
+*.7z
+*.xz
+*.bz2
+
+# Clúster temporal de make install
+/.lab-kind/

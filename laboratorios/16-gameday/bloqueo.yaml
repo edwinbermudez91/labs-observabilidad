@@ -1,0 +1,14 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: lab16-tempo, namespace: monitoring}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: otel-collector
+  egressDeny:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: tempo
+      toPorts:
+        - ports:
+            - {port: "4317", protocol: TCP}
