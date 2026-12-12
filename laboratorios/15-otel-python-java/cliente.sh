@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 python3 -m venv .venv
-source .venv/bin/activate
+export PATH="$PWD/.venv/bin:$PATH"
 python3 -m pip install opentelemetry-distro opentelemetry-exporter-otlp requests
 opentelemetry-bootstrap -a install
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:14318
