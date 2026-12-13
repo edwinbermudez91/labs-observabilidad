@@ -105,3 +105,9 @@ kubectl exec -n demo-app deploy/pagos-api -- cat /etc/passwd >/dev/null
 
 kubectl logs -n kube-system -l app.kubernetes.io/name=tetragon -c export-stdout --tail=20 | grep "pagos-api"
 ```
+
+**Resultado esperado** — La salida de Tetragon contiene un evento de apertura de `/etc/passwd` asociado al proceso del Pod. Esta práctica genera telemetría de seguridad en el nodo. No uses un clúster compartido.
+
+## Limpieza
+
+En la pila acumulativa conserva Cilium y Hubble para los labs siguientes. Elimina la TracingPolicy si terminas en clúster independiente. Retira Tetragon solo si no lo usa otra práctica y restaura los valores previos de Cilium cuando corresponda.

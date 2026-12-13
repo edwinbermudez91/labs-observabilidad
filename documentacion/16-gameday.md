@@ -4,7 +4,7 @@
 
 ## Antes de empezar
 
-Requiere el clúster Kind con los labs 06 a 10. Participan una persona facilitadora y otra que diagnostica. Reserva diez minutos por incidente. La persona facilitadora conserva las causas esperadas.
+Requiere el clúster Kind con los labs 06 a 10. Participan una persona facilitadora y otra que diagnostica. Reserva diez minutos por incidente. La persona facilitadora conserva las causas esperadas. Los escenarios son ejercicios independientes, no un único incidente compuesto.
 
 ## Flujo del ejercicio
 
@@ -39,5 +39,9 @@ Desde la raíz, ejecuta `laboratorios/16-gameday/escenario.sh` con `errores`, `l
 - [ ] La hipótesis cita una métrica, log, traza o flujo observable.
 - [ ] La recuperación tiene una comprobación posterior.
 - [ ] El estado final no deja activa la política temporal.
+
+## Limpieza
+
+Ejecuta la recuperación del escenario activo y comprueba que la política temporal ya no existe. Deja terminar las cargas. No limpies el clúster Kind mientras otros estudiantes lo estén usando.
 
 [Siguiente: Pyroscope](17-pyroscope.md) · [Índice](../README.md)

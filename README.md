@@ -20,7 +20,7 @@ Elige la ruta que corresponda a tu entorno. Para el recorrido acumulativo de Kub
 | Linux con systemd | VM Ubuntu/Debian/RHEL, amd64 o arm64 y sudo | [Lab 05](prometheus-linux/README.md) |
 | Docker local | Docker y curl | [Lab 12](documentacion/12-alertmanager.md) o [Lab 17](documentacion/17-pyroscope.md) |
 
-Desde la raíz del repositorio:
+Sigue [Preparar el entorno](documentacion/00-preparacion-entorno.md) si necesitas instalar y verificar las herramientas paso a paso. Para Kind, desde la raíz:
 
 ```bash
 python3 --version
@@ -106,9 +106,9 @@ Los modos `errores`, `latencia` y `slo` generan fallos o demoras intencionales. 
 
 ## Proyectos integradores
 
-- **A · Plataforma con TLS y GitOps** reúne cert-manager, Gateway API y Argo CD.
-- **B · GameDay de observabilidad** practica alertas, registros, trazas y flujos de red.
-- **C · Retención y alta disponibilidad** combina Thanos, Prometheus y almacenamiento de objetos.
+- **A · Plataforma con TLS y GitOps** reúne cert-manager, Gateway API y Argo CD. Reutiliza labs 11 y 13. El despliegue unificado aún requiere guía propia.
+- **B · GameDay de observabilidad** practica alertas, registros, trazas y flujos de red. El Lab 16 aporta escenarios individuales; falta un recorrido facilitado de diez minutos que combine las tres señales.
+- **C · Retención y alta disponibilidad** combina Thanos, Prometheus y almacenamiento de objetos. Reutiliza el Lab 14. La lectura histórica necesita bloque cerrado o una prueba sintética documentada y validada en el entorno objetivo.
 
 Los [labs 11–18](documentacion/11-https-cert-manager.md) contienen ejercicios de estas áreas. Consulta las respectivas guías para conocer su alcance y requisitos.
 

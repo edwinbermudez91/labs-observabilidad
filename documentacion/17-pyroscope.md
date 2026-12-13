@@ -6,6 +6,8 @@
 
 Requiere Docker y Python en el equipo. Se ejecuta localmente desde la raíz del repositorio. Usa dos ventanas de duración similar para comparar perfiles.
 
+Confirma que Docker responde con `docker info`. Revisa si el contenedor `lab17-pyroscope` ya existe antes de iniciar para evitar mezclar resultados de ejecuciones anteriores.
+
 ## Arquitectura
 
 ```mermaid

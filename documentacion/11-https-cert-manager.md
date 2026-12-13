@@ -2,6 +2,8 @@
 
 **Objetivo** — Obtener un certificado de una CA de laboratorio y comprobar que Grafana responde por HTTPS a través de Gateway API.
 
+Completa la [preparación del entorno](00-preparacion-entorno.md) y confirma el kubeconfig en cada terminal nueva antes de aplicar recursos.
+
 ## Antes de empezar
 
 Completa los labs 04 y 06. Requiere cert-manager 1.21.3 y Gateway API en un clúster de prueba. La CA es efímera y el certificado no es de confianza pública. Ejecuta los comandos desde la raíz del repositorio.

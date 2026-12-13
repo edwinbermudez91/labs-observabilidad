@@ -6,6 +6,8 @@
 
 Requiere Docker y curl. Se ejecuta en local, desde la raíz del repositorio, y no requiere el clúster Kubernetes. El contenedor abre el puerto 19093 únicamente en loopback.
 
+Confirma que Docker acepta conexiones con `docker info`. Revisa `docker ps --filter name=lab12` y limpia una ejecución previa si encuentras contenedores con esos nombres.
+
 ## Arquitectura
 
 ```mermaid
