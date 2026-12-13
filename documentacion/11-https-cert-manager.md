@@ -1,19 +1,44 @@
 # 11. HTTPS con cert-manager y Gateway API
 
-Requiere los labs 04 y 06 y cert-manager con sus CRD instalados. Usa el dominio de Grafana y una CA local efímera para practicar sin DNS público.
+**Objetivo** — Obtener un certificado de una CA de laboratorio y comprobar que Grafana responde por HTTPS a través de Gateway API.
+
+## Antes de empezar
+
+Completa los labs 04 y 06. Requiere cert-manager 1.21.3 y Gateway API en un clúster de prueba. La CA es efímera y el certificado no es de confianza pública. Ejecuta los comandos desde la raíz del repositorio.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    A["cert-manager"] -->|"emite certificado"| B["Secret TLS en monitoring"]
+    B --> C["Listener HTTPS del Gateway"]
+    D["pagos-api · verificador"] -->|"SNI grafana.labs.iximiuz"| C
+    C -->|"HTTPRoute"| E["Service de Grafana"]
+    E -->|"HTTP 200 · salud OK"| D
+```
+
+## Paso 1 · Instalar el emisor y configurar HTTPS
 
 ```bash
 laboratorios/11-https-cert-manager/instalar.sh
 ```
 
-Verifica la cadena y el nombre desde `pagos-api`. La petición llega al Service del Gateway y usa el nombre TLS de Grafana.
+El script instala cert-manager, emite la CA de laboratorio y configura Gateway. Espera a que el certificado esté listo antes de verificar.
+
+## Paso 2 · Verificar nombre, CA y servicio
 
 ```bash
 laboratorios/11-https-cert-manager/verificar.sh
 ```
 
-En un Kind desechable recién creado con `make install`, ejecuta `make smoke-https` para instalar cert-manager 1.21.3, emitir el certificado y probar la ruta.
+**Resultado esperado** — `Grafana HTTPS OK. CA, nombre TLS y salud de la base de datos verificados.` Un error de certificado suele indicar que el Secret todavía no existe, el nombre TLS no coincide o el certificado fue emitido por otra CA.
 
-Para limpiar, retira solo el listener `lab11-https` con `kubectl -n monitoring edit gateway monitoring-gateway`. Elimina Certificate, Issuer y ambos Secrets del lab. Borra los archivos locales una vez terminada la práctica. El listener HTTP original sigue sirviendo el ejercicio base.
+Para repetir desde Kind desechable, ejecuta `make smoke-https` tras `make install`.
 
-[Referencia de Gateway y cert-manager](https://cert-manager.io/docs/usage/gateway/).
+## Limpieza
+
+Quita el listener `lab11-https` del Gateway, elimina los recursos de Certificate e Issuer del laboratorio y sus Secrets, y borra los archivos locales `lab11.crt` y `lab11.key`. Confirma que el listener HTTP original continúa disponible. La clave privada de la CA debe permanecer local y no compartirse.
+
+[Siguiente: Alertmanager](12-alertmanager.md) · [Índice](../README.md)
+
+[Referencia oficial de Gateway y cert-manager](https://cert-manager.io/docs/usage/gateway/).

@@ -42,6 +42,10 @@ flowchart TB
 
 ## 2. Despliegue Paso a Paso
 
+### Antes de empezar
+
+Completa los labs 04 y 06. Hubble y Tetragon requieren Cilium y acceso a nodos, por eso esta práctica usa un clúster dedicado. Confirma el contexto y usa permisos de laboratorio.
+
 ### Paso 1: Activar Hubble UI, Relay y Métricas OpenMetrics en Cilium
 ```bash
 helm repo add cilium https://helm.cilium.io
@@ -75,6 +79,8 @@ kubectl get servicemonitor -n kube-system tetragon
 kubectl rollout status daemonset/tetragon -n kube-system
 kubectl apply -f manifiestos/lab-09-ebpf-hubble-tetragon/03-tetragon-policy.yaml
 ```
+
+**Resultado esperado** — El DaemonSet de Cilium está disponible, Hubble UI queda accesible por su ruta y el DaemonSet de Tetragon está listo. El ServiceMonitor de Tetragon debe aparecer en Prometheus después de uno o dos ciclos de scrape. Revisa `kubectl get pods -n kube-system` y las condiciones de la ruta si falta algún componente.
 
 ---
 

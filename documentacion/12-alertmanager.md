@@ -1,19 +1,44 @@
 # 12. Alertmanager y entrega de notificaciones
 
-Requiere Docker y curl. Usa una instancia local temporal para practicar agrupación y enrutamiento con un receptor propio. La configuración está versionada junto al receptor.
+**Objetivo** — Enviar alertas de distintas severidades y comprobar el filtrado del receptor.
 
-[alertmanager.yml](../laboratorios/12-alertmanager/alertmanager.yml)
+## Antes de empezar
 
-El receptor está en este archivo.
+Requiere Docker y curl. Se ejecuta en local, desde la raíz del repositorio, y no requiere el clúster Kubernetes. El contenedor abre el puerto 19093 únicamente en loopback.
 
-[receptor.py](../laboratorios/12-alertmanager/receptor.py)
+## Arquitectura
 
-Desde la raíz del repositorio ejecuta:
+```mermaid
+flowchart LR
+    A["Alerta crítica · PagosApiHighErrorRate"] --> C["Alertmanager · 127.0.0.1:19093"]
+    B["Alerta warning · PruebaWarning"] --> C
+    C -->|"ruta critical"| D["Receptor local"]
+    C -.->|"warning silenciado"| E["Sin notificación"]
+```
+
+Configuración: [alertmanager.yml](../laboratorios/12-alertmanager/alertmanager.yml). Receptor: [receptor.py](../laboratorios/12-alertmanager/receptor.py).
+
+## Paso 1 · Crear Alertmanager y el receptor
 
 ```bash
 laboratorios/12-alertmanager/ejecutar.sh
 ```
 
-Tras dos segundos debe llegar solo PagosApiHighErrorRate. Para limpiar ejecuta `docker rm -f lab12-am lab12-receptor` y `docker network rm lab12`.
+El script inicia ambos contenedores, espera a que Alertmanager esté listo y envía dos alertas de prueba.
 
-[Referencia de configuración](https://prometheus.io/docs/alerting/latest/configuration/).
+## Resultado esperado
+
+El registro del receptor muestra `PagosApiHighErrorRate`. La línea `PruebaWarning` debe estar ausente. El script devuelve código cero solo si la alerta crítica llegó y el warning quedó filtrado. Si falla, consulta `docker logs lab12-am` y `docker logs lab12-receptor`.
+
+## Limpieza
+
+Elimina los contenedores y la red creados por el ejercicio.
+
+```bash
+docker rm -f lab12-am lab12-receptor
+docker network rm lab12
+```
+
+[Siguiente: Argo CD](13-argocd.md) · [Índice](../README.md)
+
+[Documentación oficial de Alertmanager](https://prometheus.io/docs/alerting/latest/configuration/).

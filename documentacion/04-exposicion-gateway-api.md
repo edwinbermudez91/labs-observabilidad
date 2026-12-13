@@ -78,6 +78,26 @@ El recurso `HTTPRoute` define las reglas de enrutamiento a nivel L7 (Capa de Apl
   * Coincidencia de ruta: `/` (`PathPrefix`).
   * **backendRefs**: El destino final del tráfico. Apunta al servicio generado por el release `prometheus-stack` para Prometheus (`prometheus-stack-kube-prom-prometheus` en el puerto `9090`) y para Grafana (`prometheus-stack-grafana` en el puerto `80` → Pod `:3000`).
 
+### Ejecutar y comprobar la ruta
+
+Aplica el Gateway y las rutas desde la raíz:
+
+```bash
+kubectl apply -f manifiestos/gateway-api/gateway.yaml
+kubectl apply -f manifiestos/gateway-api/prometheus-route.yaml
+kubectl apply -f manifiestos/gateway-api/grafana-route.yaml
+kubectl -n monitoring get gateway,httproute
+```
+
+Comprueba las condiciones. El Gateway debe informar `Programmed=True`; las rutas deben informar `Accepted=True` y `ResolvedRefs=True`.
+
+```bash
+kubectl -n monitoring describe gateway monitoring-gateway
+kubectl -n monitoring describe httproute grafana-route
+```
+
+En el entorno Kind del repositorio, `make smoke` comprueba que Prometheus, Grafana y Hubble responden con HTTP 200 a las peticiones enrutadas desde el clúster. Si la ruta no se acepta, revisa hostname, parentRef y Service de destino antes de continuar.
+
 ---
 
 ## 4. Habilitación de Gateway API en Cilium (Guía de Referencia)

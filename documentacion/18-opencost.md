@@ -1,21 +1,48 @@
 # 18. FinOps con OpenCost
 
-Requiere Prometheus con métricas de kubelet, kube-state-metrics y node-exporter. En Kind con las políticas del repositorio, permite que los pods de OpenCost consulten Prometheus:
+**Objetivo** — Consultar una estimación de costes por namespace y relacionarla con las métricas de recursos.
+
+## Antes de empezar
+
+Requiere Kubernetes con Prometheus, kubelet, kube-state-metrics y node-exporter. Los precios del laboratorio son valores simulados. La cifra es estimada, no una factura.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    A["kubelet y kube-state-metrics"] --> B["Prometheus"]
+    C["OpenCost"] -->|"Consulta métricas"| B
+    D["Tarifas simuladas"] --> C
+    C -->|"API de asignación"| E["Estudiante"]
+    E -->|"Compara CPU y RAM"| F["Coste por namespace"]
+```
+
+En Kind con las políticas del repositorio, los pods de OpenCost deben poder consultar Prometheus. La [política](../laboratorios/18-opencost/politica.yaml) permite esa conexión.
+
+## Paso 1 · Instalar OpenCost
 
 [politica.yaml](../laboratorios/18-opencost/politica.yaml)
 
-El instalador aplica la política, instala OpenCost 2.5.36 con su ServiceMonitor y abre el port-forward con el endpoint de la pila existente.
+El instalador aplica la política, instala OpenCost 2.5.36 con su ServiceMonitor y abre el port-forward. Conserva activa la terminal.
 
 ```bash
 laboratorios/18-opencost/instalar.sh
 ```
 
-En otra terminal, consulta la API:
+## Paso 2 · Consultar asignaciones
+
+En otra terminal:
 
 ```bash
 laboratorios/18-opencost/verificar.sh
 ```
 
-Compara `cpuCost` y `ramCost` por namespace. Si faltan muestras, espera varios ciclos y comprueba en Prometheus que existe `container_cpu_usage_seconds_total`. El instalador usa tarifas simuladas de 0.04 por núcleo-hora y 0.005 por GiB-hora. En un clúster recién instalado espera varios minutos de scraping. Un coste pequeño puede redondearse a cero. Si el nodo no tiene tipo de instancia en Kind, puedes etiquetarlo con `node.kubernetes.io/instance-type=kind-local` para identificar las métricas de precio. Los importes son estimaciones de laboratorio. Para limpiar ejecuta `helm uninstall lab18 -n opencost` y elimina la política `lab18-opencost`.
+La API debe devolver datos JSON de asignación. Compara `cpuCost` y `ramCost` por namespace y ventana de 60 minutos. La configuración usa tarifas sintéticas de 0.04 por núcleo-hora y 0.005 por GiB-hora. Espera varios ciclos de scraping tras una instalación nueva. Un coste redondeado a cero puede indicar poca actividad. Si faltan series, comprueba en Prometheus `container_cpu_usage_seconds_total` y la conexión de OpenCost a Prometheus. En Kind puedes etiquetar el nodo `node.kubernetes.io/instance-type=kind-local` para identificar métricas de precio.
+
+## Limpieza
+
+Ejecuta `helm uninstall lab18 -n opencost`, elimina la política `lab18-opencost` y cierra el port-forward. Confirma que el release ya no aparece en Helm.
+
+[Índice de laboratorios](../README.md)
 
 [Instalación Helm](https://opencost.io/docs/installation/helm/) · [API de asignación](https://opencost.io/docs/integrations/api/).

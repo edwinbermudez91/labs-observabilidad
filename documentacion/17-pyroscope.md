@@ -1,15 +1,48 @@
 # 17. Profiling continuo con Grafana Pyroscope
 
-Requiere Docker y Python en el host. Ejecuta el servidor local y prepara un entorno virtual en un directorio temporal.
+**Objetivo** — Localizar una función que consume CPU y comparar el perfil antes y después de reducir trabajo activo.
+
+## Antes de empezar
+
+Requiere Docker y Python en el equipo. Se ejecuta localmente desde la raíz del repositorio. Usa dos ventanas de duración similar para comparar perfiles.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    A["Proceso Python · lab17.py"] -->|"SDK Pyroscope · perfiles CPU"| B["Servidor local · :14040"]
+    C["Estudiante"] -->|"Explora funciones calientes"| B
+    A -.->|"Repetir con pausas"| D["Segundo intervalo comparable"]
+```
+
+## Paso 1 · Iniciar el servidor
 
 ```bash
 laboratorios/17-pyroscope/instalar.sh
 ```
 
-La carga de CPU está incluida.
+El script inicia el servidor local efímero y prepara las dependencias Python en un entorno virtual temporal.
+
+## Paso 2 · Enviar perfiles
 
 [lab17.py](../laboratorios/17-pyroscope/lab17.py)
 
-Ejecuta `laboratorios/17-pyroscope/perfilar.sh`. En `http://127.0.0.1:14040` selecciona la aplicación y busca `calcular` en el perfil de CPU. Repite cambiando la mitad del tiempo de cómputo por pausas y compara ambos intervalos. Para explorar desde Grafana configura el datasource Pyroscope con una URL alcanzable desde su contenedor. Limpia con `docker stop lab17-pyroscope`.
+Ejecuta el perfilador:
+
+```bash
+laboratorios/17-pyroscope/perfilar.sh
+```
+
+## Paso 3 · Interpretar y comparar
+
+Abre `http://127.0.0.1:14040`, selecciona `lab17.cpu` y localiza `calcular` en el perfil de CPU. Repite la prueba sustituyendo parte del cálculo por pausas y compara intervalos de igual duración. La función debe reducir su proporción de CPU. Si no aparece, confirma que el proceso se ejecutó durante el intervalo seleccionado y que Pyroscope está recibiendo perfiles.
+
+Para Grafana, configura el datasource Pyroscope con una dirección accesible desde el contenedor Grafana.
+
+## Limpieza
+
+Detén el proceso Python y el servidor con Ctrl+C o `docker stop lab17-pyroscope`.
+
+[Siguiente: OpenCost](18-opencost.md) · [Índice](../README.md)
 
 [SDK Python](https://grafana.com/docs/pyroscope/latest/configure-client/language-sdks/python/) · [Datasource](https://grafana.com/docs/grafana/latest/datasources/pyroscope/configure/).
