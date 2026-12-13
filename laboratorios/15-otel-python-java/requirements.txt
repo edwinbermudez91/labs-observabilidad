@@ -1,4 +1,4 @@
 opentelemetry-distro==0.56b0
 opentelemetry-exporter-otlp==1.35.0
-opentelemetry-instrumentation-requests==0.56b0
+opentelemetry-instrumentation-requests==0.67b1
 requests==2.34.2
