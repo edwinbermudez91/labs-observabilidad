@@ -26,6 +26,8 @@ laboratorios/14-thanos-minio/instalar-minio.sh
 laboratorios/14-thanos-minio/actualizar-prometheus.sh
 ```
 
+Ejecuta estos comandos en orden. **Resultado esperado** — el Deployment `lab14-minio` queda disponible y el script confirma o crea el bucket `thanos`. Las credenciales aleatorias se guardan como Secrets y no se imprimen.
+
 Para usar un MinIO existente, prepara un bucket `thanos` y registra la configuración con `crear-secret.sh /ruta/privada/objstore.yml`. Usa [objstore.example.yml](../laboratorios/14-thanos-minio/objstore.example.yml) como referencia y permite el acceso por red al endpoint. Mantén el archivo privado fuera de Git.
 
 Comprueba que hay dos pods Prometheus listos antes de continuar.
@@ -40,9 +42,11 @@ laboratorios/14-thanos-minio/instalar-consulta.sh
 
 Abre `http://127.0.0.1:19090`. El script aplica las políticas necesarias para MinIO incluido. Para un bucket externo, adapta los destinos de salida de Prometheus y Store Gateway.
 
+En la pestaña Stores deben aparecer dos endpoints Prometheus y Store Gateway. La consulta `up{job="pagos-api"}` con deduplicación activada debe devolver dos series. Desactívala temporalmente para observar las series de ambas réplicas y vuelve a activarla al terminar.
+
 ## Paso 3 · Comprobar disponibilidad, deduplicación e historial
 
-En la vista Stores de Query verifica las dos réplicas y Store Gateway. Compara `up{job="pagos-api"}` con y sin deduplicación. En la pila base, las dos réplicas devuelven cuatro series sin deduplicar y dos con deduplicación. Los bloques TSDB reales suelen cerrarse después de unas dos horas. Verifica el objeto `meta.json` en MinIO y consulta ese rango a través de Store Gateway.
+Los bloques TSDB reales suelen cerrarse después de unas dos horas. Verifica en MinIO un objeto `meta.json` y consulta ese rango a través de Store Gateway. Si el laboratorio dura menos, registra «bloque todavía no cerrado» y no cuentes esa consulta como verificación histórica.
 
 Para comprobar continuidad, elimina un pod Prometheus y observa que Query entrega datos de la otra réplica mientras el pod se recupera. Ejecuta un único Compactor si practicas compactación o retención.
 

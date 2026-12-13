@@ -106,9 +106,9 @@ Los modos `errores`, `latencia` y `slo` generan fallos o demoras intencionales. 
 
 ## Proyectos integradores
 
-- **A · Plataforma con TLS y GitOps** reúne cert-manager, Gateway API y Argo CD. Reutiliza labs 11 y 13. El despliegue unificado aún requiere guía propia.
-- **B · GameDay de observabilidad** practica alertas, registros, trazas y flujos de red. El Lab 16 aporta escenarios individuales; falta un recorrido facilitado de diez minutos que combine las tres señales.
-- **C · Retención y alta disponibilidad** combina Thanos, Prometheus y almacenamiento de objetos. Reutiliza el Lab 14. La lectura histórica necesita bloque cerrado o una prueba sintética documentada y validada en el entorno objetivo.
+- [**A · Plataforma con TLS y GitOps**](documentacion/proyecto-integrador-a-plataforma-tls-gitops.md) reúne cert-manager, Gateway API y Argo CD usando los labs 11 y 13.
+- [**B · GameDay de observabilidad**](documentacion/16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) sigue un pedido fallido a través de métricas, logs y trazas en diez minutos.
+- [**C · Retención y alta disponibilidad**](documentacion/proyecto-integrador-c-thanos-minio.md) valida deduplicación y lectura histórica con Thanos y MinIO.
 
 Los [labs 11–18](documentacion/11-https-cert-manager.md) contienen ejercicios de estas áreas. Consulta las respectivas guías para conocer su alcance y requisitos.
 
