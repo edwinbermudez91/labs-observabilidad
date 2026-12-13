@@ -1,5 +1,9 @@
 # 04. Exposición de Servicios mediante Gateway API y Cilium
 
+## Antes de empezar
+
+Requiere Cilium con Gateway API habilitada y los servicios del Lab 02. En Kind, `make install` ya configura Gateway API. Para usar otro clúster, sigue la instalación manual al final de esta guía antes de crear rutas. Ejecuta desde la raíz y comprueba el contexto.
+
 Esta guía técnica explica cómo exponer las interfaces web de Prometheus y Grafana de forma segura al exterior del cluster `labs.iximiuz` utilizando la especificación de **Kubernetes Gateway API** integrada con **Cilium CNI**.
 
 ---
@@ -97,6 +101,8 @@ kubectl -n monitoring describe httproute grafana-route
 ```
 
 En el entorno Kind del repositorio, `make smoke` comprueba que Prometheus, Grafana y Hubble responden con HTTP 200 a las peticiones enrutadas desde el clúster. Si la ruta no se acepta, revisa hostname, parentRef y Service de destino antes de continuar.
+
+**Limpieza** — Las rutas son parte de la pila del entorno Kind y las necesitan los labs posteriores. No las elimines en el recorrido acumulativo. Al terminar toda la práctica, `make clean` retira el clúster dedicado. Para un clúster independiente, elimina solo los tres manifiestos creados, tras confirmar que ningún otro ejercicio usa esas rutas.
 
 ---
 

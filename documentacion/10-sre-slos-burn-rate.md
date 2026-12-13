@@ -80,3 +80,9 @@ Abre en Grafana el tablero **`Lab 10 - SRE SLO 99.9% y Error Budget (Pagos API)`
 1. La **Disponibilidad (1h)** bajando por debajo de `99.9%`.
 2. El **Error Budget Mensual Restante** descontándose proporcionalmente.
 3. La curva de **Burn Rate** superando `14.4x` y activando **`PagosApiSLOFastBurnCritical`**.
+
+La latencia de cálculo usa ventanas temporales. La alerta puede no activarse si el volumen previo de tráfico sano diluye la proporción o si no hay muestras suficientes. Comprueba ambas ventanas y las reglas en Prometheus antes de cambiar los umbrales.
+
+## Limpieza
+
+Detén la generación de carga si sigue activa. En Kind conserva las reglas y dashboard para los labs siguientes. Al finalizar el recorrido completo, `make clean` elimina el clúster. En clúster aislado, elimina el PrometheusRule y ConfigMap del Lab 10 después de guardar evidencias.

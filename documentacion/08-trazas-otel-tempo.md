@@ -43,6 +43,10 @@ flowchart LR
 
 ## 2. Despliegue Paso a Paso
 
+### Antes de empezar
+
+Completa el Lab 06 y el Lab 07 para correlacionar trazas con solicitudes y registros. Confirma el kubeconfig antes de aplicar recursos. Ejecuta desde la raíz.
+
 Completa el Lab 06 y el Lab 07 para poder correlacionar trazas con solicitudes y registros. Confirma el kubeconfig antes de aplicar recursos. Ejecuta los comandos desde la raíz.
 
 > 💡 **Compatible con Zero-Trust:** El archivo [`cilium-network-policies.yaml`](../manifiestos/seguridad/cilium-network-policies.yaml) ya incluye las reglas `allow-loki-and-alloy`, `allow-otel-and-tempo` y `allow-tempo` para permitir la ingesta OTLP (`:4317`/`:4318`) y las consultas de Grafana (`:3100`/`:3200`).
@@ -93,3 +97,7 @@ Si no se recibe la traza, verifica la disponibilidad del Collector y sus logs. S
    - `checkout-frontend`: `POST /checkout`
    - `pagos-api`: `GET /orders`
    - `pagos-api`: `SELECT orders FROM postgres` (marcando en rojo `db_connection_timeout` en las trazas fallidas).
+
+## Limpieza
+
+En Kind conserva Tempo y Collector para los labs avanzados y la prueba smoke. En un entorno aislado, elimina el Job y los recursos del Lab 08 cuando termines. Detén port-forwards con Ctrl+C.

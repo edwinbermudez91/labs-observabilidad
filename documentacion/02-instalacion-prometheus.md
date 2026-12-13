@@ -1,10 +1,27 @@
 # 02. Instalación de Prometheus Operator y Mejores Prácticas
 
-Esta guía detalla la instalación del **kube-prometheus-stack** en el cluster `labs.iximiuz` utilizando Helm. Nos enfocaremos en aplicar configuraciones de nivel de producción que cubren persistencia, límites de recursos y almacenamiento óptimo para la base de datos de series temporales (TSDB) de Prometheus.
+Esta guía instala Prometheus Operator y kube-prometheus-stack con Helm en el clúster de laboratorio ya seleccionado. El objetivo es reconocer sus componentes y comprobar almacenamiento, pods y reglas.
+
+## Antes de empezar
+
+Completa la preparación en Kind o selecciona un clúster Kubernetes de laboratorio. Requiere kubectl, Helm 3 y acceso a un StorageClass. No uses un clúster compartido o de producción. Ejecuta desde la raíz del repositorio. En una terminal nueva, configura KUBECONFIG y confirma el contexto antes de aplicar manifiestos.
 
 ---
 
-## 1. Requisitos Previos
+## Arquitectura
+
+```mermaid
+flowchart LR
+    A["Helm · kube-prometheus-stack"] --> B["Prometheus Operator"]
+    B --> C["Prometheus StatefulSet"]
+    B --> D["Alertmanager StatefulSet"]
+    C --> E[("PVC · TSDB")]
+    C -->|"consulta targets"| F["Exporters y Services"]
+    C -->|"reglas"| D
+    G["Grafana"] -->|"PromQL"| C
+```
+
+## 1. Requisitos previos
 
 Antes de proceder, asegúrate de tener configurado tu acceso local al cluster:
 * Herramientas instaladas: `kubectl` y `helm` (v3+).
@@ -12,6 +29,8 @@ Antes de proceder, asegúrate de tener configurado tu acceso local al cluster:
   ```bash
   kubectl cluster-info --context labs.iximiuz
   ```
+
+Para el Kind de este repositorio, el contexto esperado es `kind-labs-observabilidad`. El nombre `labs.iximiuz` solo corresponde a quien haya configurado ese clúster.
 
 ---
 
@@ -61,11 +80,15 @@ helm repo add prometheus-community https://prometheus-community.github.io/helm-c
 helm repo update
 ```
 
+**Resultado esperado** — Helm confirma que se añadieron los repositorios sin error. `helm search repo prometheus-community/kube-prometheus-stack --versions | head` muestra el chart.
+
 ### Paso 2: Crear el Namespace y el Almacenamiento Local (`StorageClass` + `PVs`)
 ```bash
 kubectl apply -f manifiestos/prometheus-operator/namespace.yaml
 kubectl apply -f manifiestos/prometheus-operator/localhost-storage.yaml
 ```
+
+**Resultado esperado** — namespace `monitoring` y recursos de almacenamiento creados. Revisa `kubectl get storageclass`. En un clúster sin clase predeterminada, configura almacenamiento apropiado antes de instalar. Los PV `localhost` están pensados para el entorno local descrito por el manifiesto.
 
 ### Paso 3: Aplicar la Instalación del Chart
 Ejecuta la instalación de Helm apuntando a nuestro archivo de configuración optimizado:
@@ -74,6 +97,8 @@ helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-sta
   --namespace monitoring \
   -f manifiestos/prometheus-operator/values.yaml
 ```
+
+Espera a que termine el comando. La instalación de charts puede tardar varios minutos.
 
 ---
 
@@ -124,3 +149,18 @@ kubectl get pvc -n monitoring
 # Verificar que los CRDs de Prometheus se hayan registrado correctamente en el cluster
 kubectl get crd | grep coreos
 ```
+
+**Resultado esperado** — los Pods del namespace quedan `Running` o `Completed`, los PVC muestran `Bound` y están presentes CRD como `prometheuses.monitoring.coreos.com` y `servicemonitors.monitoring.coreos.com`.
+
+```bash
+kubectl -n monitoring rollout status statefulset/prometheus-prometheus-stack-kube-prom-prometheus --timeout=300s
+kubectl -n monitoring get prometheus
+```
+
+El nombre del StatefulSet puede variar con la versión del chart. Si no coincide, usa `kubectl get statefulset -n monitoring` y comprueba el objeto Prometheus. Un PVC `Pending` suele indicar un StorageClass inexistente o sin capacidad. Un pod `Pending` puede indicar CPU o memoria insuficientes.
+
+## Limpieza
+
+Si solo completaste esta práctica en un clúster de laboratorio y vas a retirarla, ejecuta `helm uninstall prometheus-stack -n monitoring`. Revisa los PVC antes de borrar datos. Para el entorno dedicado Kind completo, usa `make clean` desde la raíz.
+
+[Siguiente: Grafana](03-instalacion-grafana.md) · [Índice](../README.md)

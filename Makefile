@@ -1,10 +1,16 @@
 .DEFAULT_GOAL := help
-.PHONY: help validate lint test schemas charts secrets install smoke smoke-https clean
+.PHONY: help validate lint docs-lint docs-links test schemas charts secrets install smoke smoke-https clean
 
 help:
-	@echo "validate: pruebas locales y Helm | install: crear Kind | smoke: probar Kind | smoke-https: probar TLS en Kind | clean: eliminar ese Kind"
+	@echo "validate: pruebas y charts | docs-lint: estructura documental | docs-links: enlaces locales | install: crear Kind | smoke: probar Kind | clean: eliminar ese Kind"
 
-validate: lint test schemas charts secrets
+validate: lint docs-lint docs-links test schemas charts secrets
+
+docs-lint:
+	python3 scripts/docs.py structure
+
+docs-links:
+	python3 scripts/docs.py links
 
 lint:
 	shellcheck scripts/*.sh prometheus-linux/install.sh laboratorios/*/*.sh

@@ -2,6 +2,10 @@
 
 Esta guía se centra en **Grafana**, la capa de visualización interactiva y análisis de datos de nuestra pila de observabilidad. Explicaremos cómo funciona el aprovisionamiento automático "como código" (GitOps), la estructura del servidor y las directrices de seguridad para producción.
 
+## Antes de empezar
+
+Requiere el Lab 02 y acceso a Grafana del clúster. En Kind, configura `KUBECONFIG="$PWD/.lab-kind/kubeconfig"` en esta terminal. Ejecuta los comandos desde la raíz del repositorio.
+
 ---
 
 ## 1. Funcionamiento e Integración en la Pila
@@ -34,9 +38,28 @@ flowchart LR
     GF -->|"Consultas PromQL"| PROM
 ```
 
+Comprueba primero el Service y abre el port-forward a Grafana:
+
+```bash
+kubectl -n monitoring get service prometheus-stack-grafana
+kubectl -n monitoring port-forward service/prometheus-stack-grafana 13000:80
+```
+
+En otra terminal consulta la salud y abre el tablero en el navegador:
+
+```bash
+curl -fsS http://127.0.0.1:13000/api/health
+```
+
+La respuesta debe incluir `"database":"ok"`. Tras aplicar un ConfigMap etiquetado, el tablero debe aparecer en la carpeta de aprovisionamiento. Si falta, revisa logs del sidecar y nombre de carpeta. Detén el port-forward con Ctrl+C.
+
 ---
 
 ## 2. Aprovisionamiento "Como Código" (GitOps)
+
+### Antes de empezar
+
+Requiere el Lab 02 y acceso a Grafana del clúster. En Kind, configura `KUBECONFIG="$PWD/.lab-kind/kubeconfig"` en esta terminal. Ejecuta los comandos desde la raíz del repositorio.
 
 Una mala práctica habitual es crear o importar dashboards directamente en la interfaz de Grafana. Si el pod de Grafana se elimina o el almacenamiento se corrompe, todos los cambios manuales se pierden.
 
@@ -132,3 +155,7 @@ Nuestra instalación de `kube-prometheus-stack` viene preconfigurada con un conj
 * **CoreDNS**: Salud y tiempos de respuesta de las resoluciones DNS internas.
 * **Kubernetes / API Server**: Tiempos de latencia y volumen de peticiones al API de Kubernetes.
 * **Nodes**: Métricas detalladas del hardware del nodo (gracias al node-exporter).
+
+## Limpieza
+
+Elimina solo el ConfigMap creado para tu dashboard. Mantén los manifiestos base que usan los laboratorios siguientes. Detén los procesos de port-forward con Ctrl+C.

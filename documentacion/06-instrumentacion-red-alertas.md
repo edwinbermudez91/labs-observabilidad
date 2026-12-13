@@ -47,6 +47,10 @@ flowchart LR
 
 ## 2. Despliegue Paso a Paso
 
+### Antes de empezar
+
+Requiere el stack Prometheus/Grafana del Lab 02, la ruta de Grafana del Lab 04 y conexión al clúster de práctica. Desde la raíz, exporta el kubeconfig Kind en cada terminal nueva y confirma el contexto.
+
 ### Paso 1 · Comprobar el contexto y los prerrequisitos
 
 Ejecuta desde la raíz del repositorio. Para Kind, exporta KUBECONFIG en cada terminal nueva. Requiere que el stack Prometheus ya esté instalado.
@@ -58,18 +62,22 @@ kubectl get namespace demo-app monitoring
 
 ### Paso 2 · Aplicar la aplicación
 
-### Paso 1: Desplegar el Microservicio `pagos-api` (Endurecido `non-root`)
+Aplica el Deployment, Service y Namespace:
+
 ```bash
 kubectl apply -f manifiestos/lab-06-red-metrics/01-pagos-api.yaml
-kubectl get pods -n demo-app
+kubectl rollout status deployment/pagos-api -n demo-app --timeout=180s
 ```
 
-### Paso 3: Activar el `ServiceMonitor`, las reglas y el Dashboard GitOps
+### Paso 3 · Configurar scraping, alertas y dashboard
+
 ```bash
 kubectl apply -f manifiestos/lab-06-red-metrics/02-servicemonitor.yaml
 kubectl apply -f manifiestos/lab-06-red-metrics/03-prometheusrule.yaml
 kubectl apply -f manifiestos/lab-06-red-metrics/04-grafana-dashboard.yaml
 ```
+
+**Resultado esperado** — `kubectl get deployment pagos-api -n demo-app` muestra `2/2` disponibles. Tras uno o dos ciclos de scrape, Prometheus muestra dos targets UP. Grafana carga el panel RED. Si faltan targets, comprueba labels del Service, namespaceSelector del ServiceMonitor y el puerto `http-metrics`.
 
 > 💡 **Verificación rápida:** En la interfaz de Prometheus ve a **Status → Targets** y confirma que `serviceMonitor/monitoring/pagos-api-monitor/0` aparece con sus **2 réplicas en estado `UP`**. En Grafana encontrarás automáticamente el tablero **`Lab 06 - Pagos API (Metodo RED)`**.
 
@@ -85,6 +93,10 @@ Si faltan targets, comprueba el label del Service, el selector y el puerto nombr
 ```bash
 scripts/carga.sh normal
 ```
+
+## Limpieza
+
+En el recorrido acumulativo conserva el Deployment para los labs 07–10. Al final, `make clean` elimina el clúster dedicado. En un clúster aislado elimina los recursos del Lab 06 solo cuando los labs dependientes ya terminaron, y confirma el contexto antes de aplicar la limpieza.
 
 ### B. Inyectar fallos (`HTTP 500`) para disparar `PagosApiHighErrorRate`
 Abre una prueba de errores durante unos 2 minutos y medio (superando el umbral `> 5%` por `for: 1m`):

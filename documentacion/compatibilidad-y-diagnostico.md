@@ -2,6 +2,16 @@
 
 La columna de recursos indica una reserva recomendada para el entorno de práctica. Los recursos de los labs acumulativos se comparten. Kind se probó con 8 GB asignados a Docker.
 
+## Alcance de las rutas de ejecución
+
+- `make install` despliega la base de integración para los labs 01–10, con el Lab 05 separado en Linux.
+- El Lab 11 tiene una prueba HTTPS automatizada contra Kind en el workflow.
+- Los labs 12 y 17 usan Docker local.
+- Los labs 13–16 y 18 requieren pasos opcionales y herramientas indicados en sus guías.
+- El Lab 14 necesita clúster, almacenamiento dinámico y acceso compatible a almacenamiento de objetos. MinIO incluido usa volumen efímero.
+
+Las versiones de la tabla son referencias de laboratorio, no certificación universal de compatibilidad. Las salidas cambian según el entorno. Confirma el resultado observable en el propio clúster antes de concluir.
+
 | Labs | Versiones de referencia | CPU / RAM recomendadas | Disco |
 |---|---|---|---|
 | 01–04, 06, 10 | Kubernetes 1.34, Gateway API 1.5.1, Cilium 1.20.5, kube-prometheus-stack 94.2.0 | 4 CPU / 8 GiB para la pila | 27 GiB en PVC para la pila |

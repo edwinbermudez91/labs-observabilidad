@@ -1,10 +1,16 @@
 # 01. Introducción y Arquitectura de Componentes de Observabilidad
 
-El diseño de un sistema de monitoreo robusto en Kubernetes requiere comprender el rol y comportamiento de cada componente de software. Esta guía detalla la arquitectura de **kube-prometheus-stack** en combinación con **Cilium CNI** y **Gateway API**, explicando cómo interactúa cada engranaje para proporcionar observabilidad de nivel empresarial.
+**Objetivo** — Explicar cómo una aplicación expone métricas y cómo Prometheus y Grafana las convierten en información observable.
+
+## Antes de empezar
+
+Esta primera práctica es conceptual. Para probar los comandos de los labs siguientes, prepara un entorno siguiendo [Preparar el entorno](00-preparacion-entorno.md).
+
+## Arquitectura del recorrido
 
 ---
 
-## 1. El Concepto de Monitoreo Basado en Pull
+## 1. El concepto de monitoreo basado en Pull
 
 A diferencia de los sistemas tradicionales basados en empuje (push) donde los agentes envían métricas a un servidor centralizado, Prometheus funciona principalmente bajo un modelo de **extracción (pull)**:
 * **Pull (Extracción)**: Prometheus inicia periódicamente peticiones HTTP GET contra puertos específicos expuestos por las aplicaciones (los "endpoints de métricas").
@@ -104,6 +110,20 @@ flowchart LR
     GRAF -->|"5️⃣ Consulta PromQL"| PROM
     SRE -->|"6️⃣ Abre Dashboard vía Gateway API"| GRAF
 ```
+
+Sigue las flechas en orden. Prometheus inicia el scrape. El exporter expone métricas. Prometheus evalúa las reglas y envía alertas a Alertmanager. Grafana consulta las series y las presenta al operador.
+
+## Comprobación de aprendizaje
+
+- Explica quién realiza la petición HTTP a `/metrics`.
+- Describe la diferencia entre ServiceMonitor y Prometheus Operator.
+- Sigue una métrica desde el exporter hasta el panel de Grafana.
+
+## Limpieza
+
+No se crean recursos en esta práctica conceptual. Continúa al Lab 02 cuando puedas explicar el flujo.
+
+[Siguiente: Prometheus Operator](02-instalacion-prometheus.md) · [Índice](../README.md)
 
 ### La Ventaja de Cilium CNI en la Ingesta de Métricas
 Dado que Prometheus realiza cientos o miles de peticiones HTTP por segundo en clusters medianos/grandes, el CNI tradicional (como Calico o Flannel) genera un consumo elevado de CPU en el kernel debido al procesamiento de iptables y NAT.

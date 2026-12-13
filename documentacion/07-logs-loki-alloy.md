@@ -35,6 +35,10 @@ flowchart LR
 
 ## 2. Despliegue Paso a Paso
 
+### Antes de empezar
+
+Completa los labs 06 y 08 y confirma el kubeconfig del clúster de práctica. Loki requiere almacenamiento dinámico o el modo efímero indicado. Ejecuta desde la raíz.
+
 Completa los labs 06 y 08 y confirma el kubeconfig del clúster de práctica. El chart requiere almacenamiento dinámico para Loki. Ejecuta desde la raíz del repositorio.
 
 Antes de instalar, comprueba con `kubectl get storageclass` que hay una clase predeterminada con aprovisionamiento dinámico. Loki y Tempo solicitan 5 Gi cada uno. Los tres PV estáticos del Lab 02 ya están reservados para otros servicios. Si el clúster solo tiene `localhost`, añade `--set singleBinary.persistence.enabled=false` al comando de Helm de este paso para usar almacenamiento efímero. Los datos se perderán al recrear el pod.
@@ -75,6 +79,10 @@ Debe aparecer un evento JSON con `service`, `status`, `latency_ms` y `trace_id`.
 ## 3. Consultas Prácticas en LogQL (Correlación Métricas ↔ Logs)
 
 Con Alloy listo, ejecuta `scripts/carga.sh errores` para generar logs nuevos. Alloy lee los pods de `demo-app` mediante la API. Mantén una sola réplica para evitar lecturas duplicadas.
+
+## Limpieza
+
+En el recorrido Kind, conserva Loki y Alloy para los labs 08 y 10. Al terminar toda la práctica, `make clean` elimina el clúster dedicado. En una instalación aislada, elimina los releases Loki y Alloy solo tras guardar las evidencias.
 
 Abre **Grafana → Explore**, selecciona el origen de datos **`Loki`** y prueba estas 3 consultas progresivas sobre el tráfico del **Lab 06**:
 

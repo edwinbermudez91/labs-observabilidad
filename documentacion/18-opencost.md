@@ -6,6 +6,8 @@
 
 Requiere Kubernetes con Prometheus, kubelet, kube-state-metrics y node-exporter. Los precios del laboratorio son valores simulados. La cifra es estimada, no una factura.
 
+En un clúster externo, confirma el contexto Kubernetes antes de instalar. El script crea un release Helm y una política de red, así que úsalo en un entorno de práctica aislado.
+
 ## Arquitectura
 
 ```mermaid

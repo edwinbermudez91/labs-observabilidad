@@ -19,7 +19,7 @@ flowchart LR
     B -->|"Resultado"| C["Paso 3 · Verificación"]
 ```
 
-Explica qué recorre el diagrama y señala cualquier componente simulado.
+Numera los nodos según el orden de los pasos. Etiqueta las flechas con la acción. Explica qué recorre el diagrama y señala cualquier componente simulado. Incluye texto alternativo en la explicación para que el flujo también se entienda sin color o lector Mermaid.
 
 ## Paso 1 · Título de la acción
 
@@ -58,6 +58,10 @@ Propón una variación segura y explica qué debe observar el estudiante.
 ## Limpieza
 
 Indica el comando para retirar solo los recursos creados por este lab, los datos que elimina y cómo confirmar el estado final.
+
+## Requisitos de esta sesión
+
+Explica cómo confirmar el contexto Kubernetes o el contenedor local, y cómo volver a ejecutarlo sin afectar otros entornos.
 
 ## Continúa
 

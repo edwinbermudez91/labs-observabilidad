@@ -6,6 +6,8 @@
 
 Requiere el Lab 08, Python 3.12, JDK 21 y el agente Java de OpenTelemetry 2.26.1. Se necesitan tres terminales. Ejecuta desde la raíz del repositorio.
 
+Abre las tres terminales desde el clon. Antes de iniciar Collector, confirma el kubeconfig del clúster. En cada terminal anota qué proceso debe permanecer activo y detén el port-forward al cerrar el ejercicio.
+
 ## Arquitectura
 
 ```mermaid
