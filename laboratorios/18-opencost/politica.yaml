@@ -13,3 +13,11 @@ spec:
       toPorts:
         - ports:
             - {port: "9090", protocol: TCP}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": opencost
+            app.kubernetes.io/name: opencost
+      toPorts:
+        - ports:
+            - {port: "9003", protocol: TCP}

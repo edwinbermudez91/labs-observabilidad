@@ -11,11 +11,27 @@ jobs:
   validar:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      kind: ${{ steps.cambios.outputs.kind }}
+      linux: ${{ steps.cambios.outputs.linux }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Identificar pruebas de integración del PR
+        if: github.event_name == 'pull_request'
+        id: cambios
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/changed-files"
+          if grep -Eq '^(manifiestos/|tests/kind/|laboratorios/11-|scripts/(charts|cluster|https-kind)\.sh$|scripts/smoke\.py$|Makefile$|\.github/workflows/validacion\.yml$)' "$RUNNER_TEMP/changed-files"; then
+            echo 'kind=true' >> "$GITHUB_OUTPUT"
+          fi
+          if grep -Eq '^(prometheus-linux/|\.github/workflows/validacion\.yml$)' "$RUNNER_TEMP/changed-files"; then
+            echo 'linux=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Preparar herramientas
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
@@ -32,7 +48,7 @@ jobs:
           install "$pkg/promtool" "$GOBIN/"
       - run: make validate
   integracion:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || needs.validar.outputs.kind == 'true'
     needs: validar
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -47,10 +63,11 @@ jobs:
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
           GOBIN="$RUNNER_TEMP/venv/bin" go install sigs.k8s.io/kind@v0.33.0
       - run: make install
+      - run: make smoke-https
       - if: always() && hashFiles('.lab-kind/uid') != ''
         run: make clean
   linux:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || needs.validar.outputs.linux == 'true'
     needs: validar
     runs-on: ubuntu-24.04
     timeout-minutes: 10

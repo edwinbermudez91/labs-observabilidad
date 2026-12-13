@@ -180,7 +180,7 @@ make validate
 | `make charts` | Genera localmente las plantillas de los [seis charts con versión fija](scripts/charts.sh). |
 | `make secrets` | Gitleaks sobre el directorio y el historial disponible con los valores redactados. |
 
-GitHub Actions ejecuta estas comprobaciones en cada push y pull request. Al lanzar el workflow manualmente se añaden las pruebas en Kind y la instalación con systemd en un runner Linux desechable. Dependabot revisa las dependencias Python y GitHub Actions semanalmente.
+GitHub Actions ejecuta estas comprobaciones en cada push y pull request. En los PR que afectan al despliegue de Kind o al Lab 11 se prueba también HTTPS. Los PR que modifican el instalador de Linux ejecutan la prueba con systemd en un runner desechable. El lanzamiento manual ejecuta ambas pruebas. Dependabot revisa las dependencias Python y GitHub Actions semanalmente.
 
 ### Laboratorio completo en Kind
 
