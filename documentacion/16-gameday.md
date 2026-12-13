@@ -36,14 +36,21 @@ export KUBECONFIG="$PWD/.lab-kind/kubeconfig"
 scripts/carga.sh errores
 ```
 
-El modo de error envía 120 solicitudes y tarda aproximadamente dos minutos. Para esta demo, la persona facilitadora anuncia que se están investigando reportes de pedidos fallidos. La alerta RED, los logs estructurados y las trazas quedan disponibles en Grafana.
+El modo de error envía 120 solicitudes y tarda aproximadamente dos minutos. En otra terminal con el mismo kubeconfig, genera además las trazas del checkout:
+
+```bash
+kubectl apply -f manifiestos/lab-08-otel-tempo/04-checkout-trace-generator.yaml
+kubectl -n demo-app logs -f job/checkout-trace-generator
+```
+
+El Job imprime identificadores de solicitudes con `status=500`. Anota uno para encontrar el evento correspondiente. Las solicitudes de `scripts/carga.sh` generan logs, pero no exportan trazas a Tempo. Si el Job de una ejecución anterior sigue presente, espera su eliminación automática o elimina ese Job terminado antes de crearlo nuevamente. Anuncia que se investigan pedidos fallidos.
 
 #### Guion cronometrado para el estudiante
 
 | Tiempo | Tarea | Criterio de avance |
 |---|---|---|
 | 0–2 min | Encuentra en Prometheus o Grafana la señal que demuestra impacto. | Identifica proporción 5xx creciente o alerta de tasa de errores. |
-| 2–5 min | Busca en Loki un log de error de pagos-api. | Observa `status=500`, `msg=db_connection_timeout simulated` y copia un `trace_id`. |
+| 2–5 min | Busca en Loki el identificador de una solicitud fallida del Job. | Observa `status=500`, `msg=db_connection_timeout simulated` y el mismo `trace_id` del Job. |
 | 5–8 min | Busca el ID en Tempo y sigue la cascada. | Identifica el span `SELECT orders FROM postgres` con estado de error. |
 | 8–10 min | Presenta causa, evidencia y recuperación. | Correlaciona métrica, log y traza, después ejecuta carga normal y espera que baje la señal. |
 
