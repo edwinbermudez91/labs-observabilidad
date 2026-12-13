@@ -23,6 +23,50 @@ Registra hora de inicio, señal, hipótesis, evidencia, causa y prueba de recupe
 
 ## Escenarios
 
+### GameDay integrado: pedido fallido en checkout
+
+**Objetivo** — En diez minutos, conectar una alerta de errores con el log de la solicitud y su traza. Una persona facilita y conserva la causa. La persona estudiante no lee la secuencia de pistas hasta solicitarlas.
+
+#### Preparación del facilitador
+
+Confirma el kubeconfig Kind y las señales de los labs 06–08. En una terminal dedicada, genera un lote de errores:
+
+```bash
+export KUBECONFIG="$PWD/.lab-kind/kubeconfig"
+scripts/carga.sh errores
+```
+
+El modo de error envía 120 solicitudes y tarda aproximadamente dos minutos. Para esta demo, la persona facilitadora anuncia que se están investigando reportes de pedidos fallidos. La alerta RED, los logs estructurados y las trazas quedan disponibles en Grafana.
+
+#### Guion cronometrado para el estudiante
+
+| Tiempo | Tarea | Criterio de avance |
+|---|---|---|
+| 0–2 min | Encuentra en Prometheus o Grafana la señal que demuestra impacto. | Identifica proporción 5xx creciente o alerta de tasa de errores. |
+| 2–5 min | Busca en Loki un log de error de pagos-api. | Observa `status=500`, `msg=db_connection_timeout simulated` y copia un `trace_id`. |
+| 5–8 min | Busca el ID en Tempo y sigue la cascada. | Identifica el span `SELECT orders FROM postgres` con estado de error. |
+| 8–10 min | Presenta causa, evidencia y recuperación. | Correlaciona métrica, log y traza, después ejecuta carga normal y espera que baje la señal. |
+
+Consultas para iniciar la investigación:
+
+```promql
+sum(rate(pagos_http_requests_total{service="pagos-api",status=~"5.."}[1m]))
+/
+clamp_min(sum(rate(pagos_http_requests_total{service="pagos-api"}[1m])), 0.001)
+```
+
+```logql
+{namespace="demo-app", app="pagos-api"} | json | status = 500
+```
+
+En Grafana Explore abre Tempo y pega el `trace_id` extraído del log.
+
+#### Notas para el facilitador
+
+La causa simulada aparece literalmente en el log: `db_connection_timeout simulated`. La traza tiene raíz `POST /checkout`, llamada `GET /orders` y span descendiente `SELECT orders FROM postgres`. PostgreSQL es simulado. La alerta de reglas RED puede necesitar la condición `for: 1m` después de ventana de scrape y evaluación. No prometas un tiempo exacto de firing.
+
+**Rúbrica** — 1 punto por cada señal correctamente encontrada, 1 por explicar el `trace_id` compartido, 1 por diferenciar simulación de dependencia real y 1 por comprobar recuperación. Meta: 5/5.
+
 | Escenario | Activación | Diagnóstico | Recuperación |
 |---|---|---|---|
 | Fallos HTTP | Ejecuta `scripts/carga.sh errores` con el kubeconfig de Kind | Revisa ratio 5xx, alerta RED y registros JSON en Loki | Deja terminar la carga, ejecuta carga normal y espera la resolución de la alerta |

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+if [[ -z "${KUBECONFIG:-}" && -s "$PWD/../../.lab-kind/kubeconfig" ]]; then
+  export KUBECONFIG="$PWD/../../.lab-kind/kubeconfig"
+fi
 
 if ! kubectl -n monitoring get secret lab14-minio >/dev/null 2>&1; then
   usuario=$(openssl rand -hex 12)

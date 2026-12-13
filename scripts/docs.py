@@ -35,9 +35,9 @@ def enlaces():
                 fallos.append(f"{archivo.relative_to(ROOT)}: destino inexistente {destino}")
             elif ancla and objetivo.is_file():
                 contenido = objetivo.read_text(encoding="utf-8")
-                encabezados = [linea[2:].strip().lower() for linea in contenido.splitlines()
-                               if linea.startswith("# ")]
-                anclas = [re.sub(r"[^\w -]", "", encabezado, flags=re.UNICODE)
+                encabezados = [linea.lstrip("#").strip().lower() for linea in contenido.splitlines()
+                               if linea.startswith("#")]
+                anclas = [re.sub(r"[^a-z0-9 -]", "", encabezado.lower())
                           .strip().replace(" ", "-") for encabezado in encabezados]
                 if ancla not in anclas:
                     fallos.append(f"{archivo.relative_to(ROOT)}: ancla no encontrada {destino}")

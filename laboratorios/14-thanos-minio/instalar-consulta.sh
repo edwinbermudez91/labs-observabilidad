@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+if [[ -z "${KUBECONFIG:-}" && -s "$PWD/../../.lab-kind/kubeconfig" ]]; then
+  export KUBECONFIG="$PWD/../../.lab-kind/kubeconfig"
+fi
 
 : "${LAB14_DISCOVERY:=prometheus-stack-kube-prom-thanos-discovery}"
 kubectl apply -f red.yaml
