@@ -1,5 +1,8 @@
 # 13. GitOps con Argo CD
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 12 · Alertmanager](12-alertmanager.md) · [14 · Thanos y MinIO ➡️](14-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Sincronizar un Deployment desde Git y observar la autorreparación de Argo CD.
 
 ## Antes de empezar
@@ -55,3 +58,12 @@ Revierte el cambio de tres réplicas en Git y espera a que Argo CD restaure el e
 [Siguiente: Thanos](14-thanos-minio.md) · [Índice](../README.md)
 
 [Documentación oficial de sincronización automática](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/).
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 12 · Alertmanager](12-alertmanager.md) · [14 · Thanos y MinIO ➡️](14-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

@@ -1,5 +1,8 @@
 # 09. Observabilidad Profunda en el Kernel con eBPF: Cilium Hubble y Tetragon
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 08 · Trazas OTel/Tempo](08-trazas-otel-tempo.md) · [10 · SLOs SRE ➡️](10-sre-slos-burn-rate.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 A diferencia de los sidecars tradicionales (que consumen memoria en cada Pod y pueden ser evadidos), **eBPF** observa lo que ocurre directamente dentro del **Kernel de Linux** sin modificar tus aplicaciones. En este laboratorio combinarás los dos ojos de Cilium: **Hubble** (visibilidad de red L3/L4/L7) y **Tetragon** (seguridad y ejecución en tiempo real).
 
 ---
@@ -111,3 +114,12 @@ kubectl logs -n kube-system -l app.kubernetes.io/name=tetragon -c export-stdout 
 ## Limpieza
 
 En la pila acumulativa conserva Cilium y Hubble para los labs siguientes. Elimina la TracingPolicy si terminas en clúster independiente. Retira Tetragon solo si no lo usa otra práctica y restaura los valores previos de Cilium cuando corresponda.
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 08 · Trazas OTel/Tempo](08-trazas-otel-tempo.md) · [10 · SLOs SRE ➡️](10-sre-slos-burn-rate.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

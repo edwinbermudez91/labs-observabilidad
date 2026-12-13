@@ -1,5 +1,8 @@
 # Proyecto integrador A · Plataforma TLS con GitOps
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 18 · OpenCost](18-opencost.md) · [Proyecto C · Thanos HA ➡️](proyecto-integrador-c-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Resultado** — Una aplicación se despliega desde Git con Argo CD y Grafana se sirve por HTTPS a través de Gateway API y un certificado de laboratorio.
 
 ## Alcance y prerrequisitos
@@ -75,3 +78,12 @@ Registra el resultado del verificador HTTPS, el estado de la Application y la tr
 ## Limpieza
 
 Revierte la edición de réplicas en Git. Espera la reconciliación. Elimina la Application sin finalizer en cascada, conserva la base si vas a seguir con otros labs, y retira el listener TLS, Certificate, Issuer y Secrets siguiendo la limpieza del Lab 11.
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 18 · OpenCost](18-opencost.md) · [Proyecto C · Thanos HA ➡️](proyecto-integrador-c-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

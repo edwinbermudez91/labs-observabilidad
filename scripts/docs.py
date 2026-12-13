@@ -54,6 +54,16 @@ def estructura():
         for seccion in ("antes de empezar", "mermaid", "limpieza"):
             if seccion not in texto:
                 fallos.append(f"{archivo.relative_to(ROOT)}: falta {seccion}")
+    for extra in (
+        DOCS / "00-preparacion-entorno.md",
+        ROOT / "prometheus-linux/README.md",
+        DOCS / "proyecto-integrador-a-plataforma-tls-gitops.md",
+        DOCS / "proyecto-integrador-c-thanos-minio.md",
+    ):
+        if not extra.exists():
+            fallos.append(f"Falta guía {extra.relative_to(ROOT)}")
+        elif extra.name != "00-preparacion-entorno.md" and "mermaid" not in extra.read_text(encoding="utf-8").lower():
+            fallos.append(f"{extra.relative_to(ROOT)}: falta mermaid")
     if "## catálogo" not in (ROOT / "README.md").read_text(encoding="utf-8").lower():
         fallos.append("README.md: falta el catálogo de laboratorios")
     return fallos

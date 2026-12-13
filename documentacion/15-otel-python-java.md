@@ -1,5 +1,8 @@
 # 15. Instrumentar Python y Java con OpenTelemetry
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 14 · Thanos y MinIO](14-thanos-minio.md) · [16 · GameDay ➡️](16-gameday.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Seguir una solicitud desde Python a Java y localizar ambos servicios en una misma traza.
 
 ## Antes de empezar
@@ -52,3 +55,12 @@ Detén cliente, servidor Java y el port-forward de Collector con Ctrl+C. La ejec
 [Siguiente: GameDay](16-gameday.md) · [Índice](../README.md)
 
 [Instrumentación de Python](https://opentelemetry.io/docs/zero-code/python/) · [Agente Java](https://opentelemetry.io/docs/zero-code/java/agent/).
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 14 · Thanos y MinIO](14-thanos-minio.md) · [16 · GameDay ➡️](16-gameday.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

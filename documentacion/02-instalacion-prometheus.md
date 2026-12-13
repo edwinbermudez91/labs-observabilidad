@@ -1,5 +1,8 @@
 # 02. Instalación de Prometheus Operator y Mejores Prácticas
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 01 · Arquitectura](01-introduccion-y-arquitectura.md) · [03 · Grafana ➡️](03-instalacion-grafana.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 Esta guía instala Prometheus Operator y kube-prometheus-stack con Helm en el clúster de laboratorio ya seleccionado. El objetivo es reconocer sus componentes y comprobar almacenamiento, pods y reglas.
 
 ## Antes de empezar
@@ -164,3 +167,12 @@ El nombre del StatefulSet puede variar con la versión del chart. Si no coincide
 Si solo completaste esta práctica en un clúster de laboratorio y vas a retirarla, ejecuta `helm uninstall prometheus-stack -n monitoring`. Revisa los PVC antes de borrar datos. Para el entorno dedicado Kind completo, usa `make clean` desde la raíz.
 
 [Siguiente: Grafana](03-instalacion-grafana.md) · [Índice](../README.md)
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 01 · Arquitectura](01-introduccion-y-arquitectura.md) · [03 · Grafana ➡️](03-instalacion-grafana.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

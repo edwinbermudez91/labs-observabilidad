@@ -1,131 +1,156 @@
-# Laboratorios de Observabilidad Cloud Native
+<div align="center">
 
-**Aprende observabilidad paso a paso.** Despliega una pila de Prometheus y Grafana, instrumenta aplicaciones y sigue un incidente desde la alerta hasta su causa.
+# 🔭 Laboratorios de Observabilidad Cloud Native
+
+**Aprende observabilidad paso a paso.** Despliega una pila completa con Prometheus y Grafana, instrumenta aplicaciones, correlaciona métricas, logs, trazas y eventos de kernel eBPF, y diagnostica incidentes reales desde la alerta hasta la causa raíz.
 
 [![Validación](https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/validacion.yml/badge.svg)](https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/validacion.yml)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-2563eb.svg)](LICENSE)
+![Labs](https://img.shields.io/badge/Laboratorios-18_Pr%C3%A1cticas_%2B_3_Proyectos-059669.svg)
+![Idioma](https://img.shields.io/badge/Idioma-Espa%C3%B1ol-7c3aed.svg)
 
-18 prácticas con Kubernetes, Prometheus, Grafana, Loki, Tempo, OpenTelemetry, Cilium, Thanos y OpenCost. El material está en español. Los ejemplos usan datos sintéticos.
+[⚡ Empieza aquí](#empieza-aqu) · [🧭 Ruta visual](#ruta-de-aprendizaje) · [📚 Catálogo](#catlogo) · [🎓 Proyectos integradores](#proyectos-integradores) · [🩺 Compatibilidad](documentacion/compatibilidad-y-diagnostico.md)
 
-> Laboratorio educativo. Los umbrales y costes son demostrativos. No uses estos despliegues como configuración de producción sin revisarlos.
+</div>
+
+> **Nota educativa:** 18 prácticas con Kubernetes, Prometheus, Grafana, Loki, Tempo, OpenTelemetry, Cilium, Thanos, Pyroscope y OpenCost. Los umbrales, tarifas y cargas son sintéticos y demostrativos; revisa y endurece las configuraciones antes de llevarlas a producción.
+
+---
 
 ## Empieza aquí
 
-Elige la ruta que corresponda a tu entorno. Para el recorrido acumulativo de Kubernetes, Kind instala la base de prácticas y no requiere cambiar el contexto global de kubectl.
+Elige la ruta según tu entorno. Para el recorrido completo en Kubernetes, **Kind** crea un clúster aislado llamado `labs-observabilidad` sin tocar tu contexto global de `kubectl`.
 
-| Entorno | Requisitos | Inicio |
-|---|---|---|
-| Kind local | Docker, Kind 0.33, kubectl, Helm, Python 3.9+ y 8 GiB asignados a Docker | Ejecuta los pasos de abajo |
-| Kubernetes existente | Clúster de laboratorio, kubectl, Helm y almacenamiento dinámico | Sigue los prerrequisitos del laboratorio elegido |
-| Linux con systemd | VM Ubuntu/Debian/RHEL, amd64 o arm64 y sudo | [Lab 05](prometheus-linux/README.md) |
-| Docker local | Docker y curl | [Lab 12](documentacion/12-alertmanager.md) o [Lab 17](documentacion/17-pyroscope.md) |
+| Entorno | Requisitos mínimos | Punto de entrada |
+| :--- | :--- | :--- |
+| **Kind local (Recomendado)** | Docker (8 GiB RAM), Kind 0.33, `kubectl`, Helm, Python 3.9+ | [00. Preparar el entorno](documentacion/00-preparacion-entorno.md) → `make install` |
+| **Kubernetes existente** | Clúster de laboratorio, `kubectl`, Helm y StorageClass dinámico | [01. Introducción y arquitectura](documentacion/01-introduccion-y-arquitectura.md) |
+| **Servidor Linux (`systemd`)** | VM Ubuntu/Debian/RHEL (`amd64`/`arm64`) y `sudo` | [05. Prometheus en Linux](prometheus-linux/README.md) |
+| **Docker local (sin K8s)** | Docker y `curl` | [12. Alertmanager](documentacion/12-alertmanager.md) o [17. Pyroscope](documentacion/17-pyroscope.md) |
 
-Sigue [Preparar el entorno](documentacion/00-preparacion-entorno.md) si necesitas instalar y verificar las herramientas paso a paso. Para Kind, desde la raíz:
+### Arranque rápido en Kind (desde la raíz del repositorio)
 
 ```bash
-python3 --version
-docker info
-kind version
-kubectl version --client
-helm version
+# 1. Verificar herramientas locales (opcional: make doctor)
+python3 --version && docker info >/dev/null && kind version && kubectl version --client && helm version
+
+# 2. Crear clúster Kind, instalar la pila base y ejecutar smoke test
 make install
-```
 
-La última orden crea el clúster dedicado `labs-observabilidad`, instala la pila y ejecuta el smoke test. La operación puede tardar varios minutos. Mantén una terminal abierta en la raíz del proyecto para los siguientes comandos. En esa terminal, configura el kubeconfig dedicado:
-
-```bash
+# 3. Usar el kubeconfig dedicado en tu terminal actual
 export KUBECONFIG="$PWD/.lab-kind/kubeconfig"
-kubectl config current-context
+kubectl config current-context   # Esperado: kind-labs-observabilidad
 kubectl get pods -A
 ```
 
-El contexto esperado es `kind-labs-observabilidad`. Si abres otra terminal, repite la asignación de `KUBECONFIG`. Así los comandos de la práctica usan el clúster creado para este repositorio.
+Para comprobar el estado en cualquier momento usa `make smoke`, para generar tráfico sintético usa `scripts/carga.sh normal` (o `errores`, `latencia`, `slo`) y al finalizar limpia el entorno con `make clean`.
 
-Para verificar la pila:
-
-```bash
-make smoke
-```
-
-Al terminar toda la ruta Kind, elimina el entorno dedicado con `make clean`. Esto elimina ese clúster y sus datos locales.
+---
 
 ## Ruta de aprendizaje
 
 ```mermaid
-flowchart TD
-    A["Preparar el entorno"] --> B["01–04 · Fundamentos de Kubernetes"]
-    A --> C["05 · Prometheus en Linux"]
-    B --> D["06 · Métricas RED"]
-    D --> E["07 · Logs con Loki"]
-    E --> F["08 · Trazas con Tempo"]
-    F --> G["09 · Red con Hubble y Tetragon"]
-    G --> H["10 · SLO y alertas"]
-    H --> I["11–18 · Prácticas avanzadas"]
-    I --> J["Proyectos integradores"]
-    style A fill:#2563eb,color:#fff
-    style H fill:#7c3aed,color:#fff
-    style J fill:#059669,color:#fff
+flowchart LR
+    subgraph F0 ["0 · Base"]
+        P0["00 · Entorno"]
+    end
+    subgraph F1 ["1 · Fundamentos (01–05)"]
+        L1["01–04 · Prometheus, Grafana y Gateway API"]
+        L5["05 · Prometheus Linux"]
+    end
+    subgraph F2 ["2 · Full-Stack & SRE (06–10)"]
+        L6["06 · Métricas RED"]
+        L7["07 · Logs Loki/Alloy"]
+        L8["08 · Trazas OTel/Tempo"]
+        L9["09 · eBPF Hubble/Tetragon"]
+        L10["10 · SLOs & Burn-Rate"]
+    end
+    subgraph F3 ["3 · Avanzado & FinOps (11–18)"]
+        L11["11–14 · TLS, Alertmanager, Argo CD, Thanos"]
+        L15["15–18 · OTel Apps, GameDay, Pyroscope, OpenCost"]
+    end
+    subgraph PR ["🎓 Proyectos"]
+        PA["A · TLS + GitOps"]
+        PB["B · GameDay"]
+        PC["C · Thanos HA"]
+    end
+
+    P0 --> L1 & L5
+    L1 --> L6 --> L7 --> L8 --> L9 --> L10
+    L10 --> L11 & L15
+    L11 & L15 --> PA & PB & PC
 ```
+
+---
 
 ## Catálogo
 
-| Lab | Vas a construir | Guía |
-|---|---|---|
-| 01 | Arquitectura de observabilidad y modelo Pull | [Introducción](documentacion/01-introduccion-y-arquitectura.md) |
-| 02 | Prometheus Operator y almacenamiento TSDB | [Prometheus](documentacion/02-instalacion-prometheus.md) |
-| 03 | Dashboards en Grafana como código | [Grafana](documentacion/03-instalacion-grafana.md) |
-| 04 | Rutas HTTP con Gateway API y Cilium | [Gateway API](documentacion/04-exposicion-gateway-api.md) |
-| 05 | Prometheus y Node Exporter en Linux | [Guía Linux](prometheus-linux/README.md) |
-| 06 | Métricas RED, scraping y alertas | [Instrumentación](documentacion/06-instrumentacion-red-alertas.md) |
-| 07 | Logs de aplicaciones con Loki y Alloy | [Logs](documentacion/07-logs-loki-alloy.md) |
-| 08 | Trazas distribuidas con OpenTelemetry y Tempo | [Trazas](documentacion/08-trazas-otel-tempo.md) |
-| 09 | Flujos de red y eventos de kernel con eBPF | [Hubble y Tetragon](documentacion/09-ebpf-hubble-tetragon.md) |
-| 10 | SLO, presupuesto de error y burn rate | [SRE](documentacion/10-sre-slos-burn-rate.md) |
-| 11 | HTTPS local con cert-manager y Gateway API | [HTTPS](documentacion/11-https-cert-manager.md) |
-| 12 | Enrutamiento de alertas | [Alertmanager](documentacion/12-alertmanager.md) |
-| 13 | Reconciliación GitOps con Argo CD | [Argo CD](documentacion/13-argocd.md) |
-| 14 | Alta disponibilidad de Prometheus con Thanos y MinIO | [Thanos](documentacion/14-thanos-minio.md) |
-| 15 | Instrumentación Python y Java con OpenTelemetry | [OTel](documentacion/15-otel-python-java.md) |
-| 16 | Diagnóstico guiado de incidentes | [GameDay](documentacion/16-gameday.md) |
-| 17 | Perfilado de CPU con Pyroscope | [Profiling](documentacion/17-pyroscope.md) |
-| 18 | Estimación de costes con OpenCost | [FinOps](documentacion/18-opencost.md) |
+### Fase 0 y 1 · Preparación y Fundamentos de Observabilidad
 
-La [guía de compatibilidad](documentacion/compatibilidad-y-diagnostico.md) detalla versiones y recursos recomendados. Cada laboratorio explica dependencias, ejecución, verificación y limpieza. El Lab 05 y los labs 11–18 pueden hacerse de manera independiente si se cumplen sus requisitos.
+| Lab | Vas a construir | Tecnologías clave | Entorno | Guía |
+| :---: | :--- | :--- | :--- | :--- |
+| **00** | Instalación y verificación de herramientas | `kind`, `kubectl`, `helm`, `make doctor` | Local | [Preparar entorno](documentacion/00-preparacion-entorno.md) |
+| **01** | Arquitectura Pull, CRDs y ciclo de métricas | `Prometheus Operator`, `Cilium eBPF` | Conceptual | [Introducción](documentacion/01-introduccion-y-arquitectura.md) |
+| **02** | Prometheus Operator y retención TSDB (80%) | `kube-prometheus-stack`, `PVC`, `TSDB` | Kubernetes | [Prometheus](documentacion/02-instalacion-prometheus.md) |
+| **03** | Dashboards como código con Sidecar GitOps | `Grafana`, `k8s-sidecar`, `UID 472` | Kubernetes | [Grafana](documentacion/03-instalacion-grafana.md) |
+| **04** | Exposición L7 sin Ingress heredado | `Gateway API`, `Cilium Envoy`, `HTTPRoute` | Kubernetes | [Gateway API](documentacion/04-exposicion-gateway-api.md) |
+| **05** | Prometheus y Node Exporter en servidor Linux | `systemd`, `promtool`, `/-/reload` | Linux VM | [Guía Linux](prometheus-linux/README.md) |
 
-## Cómo seguir una guía
+### Fase 2 · Las 3 Señales, eBPF en Kernel y SRE
 
-Lee los prerrequisitos, comprueba el entorno, ejecuta los pasos en orden y compara cada salida con el resultado esperado. Las cifras de carga y costes son simuladas. Guarda las evidencias para ti y omite credenciales, kubeconfig, certificados privados y datos personales.
+| Lab | Vas a construir | Tecnologías clave | Entorno | Guía |
+| :---: | :--- | :--- | :--- | :--- |
+| **06** | App `pagos-api` con métricas RED y alertas | `ServiceMonitor`, `PrometheusRule`, `RED` | Kubernetes | [Instrumentación](documentacion/06-instrumentacion-red-alertas.md) |
+| **07** | Centralización de logs y baja cardinalidad | `Grafana Loki`, `Grafana Alloy`, `LogQL` | Kubernetes | [Logs](documentacion/07-logs-loki-alloy.md) |
+| **08** | Trazas distribuidas y correlación en 1 clic | `OTel Collector`, `Grafana Tempo`, `trace_id` | Kubernetes | [Trazas](documentacion/08-trazas-otel-tempo.md) |
+| **09** | Flujos de red `DROPPED` y eventos de kernel | `Cilium Hubble`, `Tetragon`, `ReferenceGrant` | Kubernetes | [Hubble y Tetragon](documentacion/09-ebpf-hubble-tetragon.md) |
+| **10** | SLIs, SLO `99.9%`, Error Budget y Burn-Rate | `Multi-Window Burn-Rate`, `SRE` | Kubernetes | [SRE y SLOs](documentacion/10-sre-slos-burn-rate.md) |
 
-Para generar carga en el recorrido Kind después de instalar la pila:
+### Fase 3 · Seguridad, GitOps, Alta Disponibilidad, Profiling y FinOps
 
-```bash
-scripts/carga.sh normal
-```
+| Lab | Vas a construir | Tecnologías clave | Entorno | Guía |
+| :---: | :--- | :--- | :--- | :--- |
+| **11** | HTTPS local con CA de laboratorio y TLS | `cert-manager`, `Gateway API TLS` | Kubernetes | [HTTPS](documentacion/11-https-cert-manager.md) |
+| **12** | Enrutamiento, agrupación e inhibición de alertas | `Alertmanager`, `webhook Python` | Docker / K8s | [Alertmanager](documentacion/12-alertmanager.md) |
+| **13** | Reconciliación declarativa GitOps | `Argo CD`, `Application` | Kubernetes | [Argo CD](documentacion/13-argocd.md) |
+| **14** | Retención histórica y HA de Prometheus | `Thanos Sidecar/Query`, `MinIO S3` | Kubernetes | [Thanos y MinIO](documentacion/14-thanos-minio.md) |
+| **15** | Instrumentación OTel en Python y Java | `OpenTelemetry SDK`, `FastAPI`, `Java` | Local / OTel | [OTel Python/Java](documentacion/15-otel-python-java.md) |
+| **16** | Diagnóstico guiado de incidentes (GameDay) | `Métricas + Logs + Trazas + Hubble` | Kubernetes | [GameDay](documentacion/16-gameday.md) |
+| **17** | Perfilado continuo de CPU y flamegraphs | `Grafana Pyroscope`, `pprof` | Docker / Local | [Pyroscope](documentacion/17-pyroscope.md) |
+| **18** | Estimación de costes por namespace (FinOps) | `OpenCost`, `ServiceMonitor` | Kubernetes | [OpenCost](documentacion/18-opencost.md) |
 
-Los modos `errores`, `latencia` y `slo` generan fallos o demoras intencionales. Úsalos solo en el clúster de laboratorio.
+> Consulta la [guía de compatibilidad y diagnóstico](documentacion/compatibilidad-y-diagnostico.md) para ver versiones exactas probadas, requisitos de memoria y soluciones a errores frecuentes.
+
+---
 
 ## Proyectos integradores
 
-- [**A · Plataforma con TLS y GitOps**](documentacion/proyecto-integrador-a-plataforma-tls-gitops.md) reúne cert-manager, Gateway API y Argo CD usando los labs 11 y 13.
-- [**B · GameDay de observabilidad**](documentacion/16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) sigue un pedido fallido a través de métricas, logs y trazas en diez minutos.
-- [**C · Retención y alta disponibilidad**](documentacion/proyecto-integrador-c-thanos-minio.md) valida deduplicación y lectura histórica con Thanos y MinIO.
+| Proyecto | Qué integra | Labs base | Guía |
+| :---: | :--- | :--- | :--- |
+| **A · Plataforma con TLS y GitOps** | `cert-manager` + `Gateway API HTTPS` + `Argo CD` | Labs 04, 11, 13 | [Abrir Proyecto A](documentacion/proyecto-integrador-a-plataforma-tls-gitops.md) |
+| **B · GameDay de observabilidad** | Resolución de pedido fallido en 10 min con 3 señales + Hubble | Labs 06–09, 16 | [Abrir Proyecto B](documentacion/16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) |
+| **C · Retención y alta disponibilidad** | Deduplicación de réplicas y lectura histórica en S3 | Labs 02, 14 | [Abrir Proyecto C](documentacion/proyecto-integrador-c-thanos-minio.md) |
 
-Los [labs 11–18](documentacion/11-https-cert-manager.md) contienen ejercicios de estas áreas. Consulta las respectivas guías para conocer su alcance y requisitos.
+---
 
-## Estructura
+## Estructura del repositorio
 
 ```text
-documentacion/    guías de los laboratorios y compatibilidad
-manifiestos/      recursos Kubernetes y configuración Helm
-laboratorios/     scripts y componentes auxiliares para labs 11–18
-prometheus-linux/ instalación Linux con systemd
-scripts/          instalación Kind, pruebas y generación de carga
-tests/            configuración de integración
+labs-observabilidad/
+├── documentacion/       # Guías paso a paso (00–18, Proyectos A/B/C y diagnóstico)
+├── manifiestos/         # Recursos Kubernetes, políticas Cilium y values Helm (01–10)
+├── laboratorios/        # Scripts, apps y manifiestos auxiliares (11–18)
+├── prometheus-linux/    # Instalador automatizado Systemd y guía Linux (Lab 05)
+├── plantillas/          # Plantillas para nuevos laboratorios y registro de evidencias
+├── scripts/             # Kind, Helm charts, carga sintética, smoke tests y validadores
+└── tests/               # Configuración Kind y pruebas unitarias PromQL
 ```
 
-## Mantenimiento del proyecto
+## Mantenimiento y contribución
 
-La validación automatizada está en [GitHub Actions](.github/workflows/validacion.yml). Para contribuir, instalar herramientas y ejecutar `make validate`, consulta [CONTRIBUTING.md](CONTRIBUTING.md). El [CHANGELOG](CHANGELOG.md) registra cambios y [SECURITY.md](SECURITY.md) explica cómo reportar vulnerabilidades.
+- **Validación automática:** [GitHub Actions](.github/workflows/validacion.yml) ejecuta `make validate` (linters, esquemas `kubeconform`, `promtool`, `gitleaks` y pruebas unitarias).
+- **Diagnóstico local:** Ejecuta `make doctor` para comprobar qué herramientas tienes instaladas y `python3 scripts/validar.py -v` para validar manifiestos y contratos.
+- **Documentación del proyecto:** [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
 
 ## Licencia
 

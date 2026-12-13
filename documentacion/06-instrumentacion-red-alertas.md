@@ -1,5 +1,8 @@
 # 06. Instrumentación de Aplicaciones: Método RED, `ServiceMonitor` y Alertas
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 05 · Prometheus Linux](../prometheus-linux/README.md) · [07 · Logs Loki/Alloy ➡️](07-logs-loki-alloy.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 Monitorear CPU y RAM de los nodos no basta: un servidor puede tener 15% de CPU y aun así devolver **100% de errores HTTP 500** a tus usuarios. En este laboratorio desplegarás un microservicio real (`pagos-api`), recolectarás sus métricas de negocio con `ServiceMonitor`, crearás reglas de alerta con `PrometheusRule` y aprovisionarás su tablero en Grafana vía GitOps.
 
 ---
@@ -109,3 +112,12 @@ Para probar `PagosApiHighLatencyP95`, ejecuta `scripts/carga.sh latencia`. Cada 
 ### C. Observar el Ciclo de la Alerta (`Inactive → Pending → Firing`)
 1. En Prometheus ve a **Alerts** y observa cómo `PagosApiHighErrorRate` pasa de amarillo (**`Pending`**) a rojo (**`Firing`**) al cumplirse `1m`.
 2. En Grafana abre **`Lab 06 - Pagos API (Metodo RED)`**: el medidor **E - Errors** pasará a rojo y las líneas estructuradas JSON en `kubectl logs -n demo-app -l app=pagos-api` mostrarán el motivo exacto (`db_connection_timeout simulated`), ¡que correlacionaremos en el **Lab 07 con Loki**!
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 05 · Prometheus Linux](../prometheus-linux/README.md) · [07 · Logs Loki/Alloy ➡️](07-logs-loki-alloy.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

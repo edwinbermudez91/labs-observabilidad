@@ -1,5 +1,8 @@
 # Proyecto integrador C · Alta disponibilidad e historial con Thanos
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ Proyecto A · TLS + GitOps](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Resultado** — Consultar dos réplicas Prometheus con deduplicación y leer al menos un bloque histórico almacenado en MinIO.
 
 ## Alcance y prerrequisitos
@@ -71,3 +74,12 @@ En un clúster desechable elimina uno de los Pods Prometheus y repite la consult
 ## Limpieza
 
 Cierra el port-forward, elimina Query y Store Gateway, y restaura el chart Prometheus al número y valores de réplicas previos. Retira políticas, manifiestos MinIO y Secrets solo después de guardar evidencia. El bucket efímero se pierde con MinIO.
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ Proyecto A · TLS + GitOps](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

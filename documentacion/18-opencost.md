@@ -1,5 +1,8 @@
 # 18. FinOps con OpenCost
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 17 · Pyroscope](17-pyroscope.md) · [Proyecto A · TLS + GitOps ➡️](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Consultar una estimación de costes por namespace y relacionarla con las métricas de recursos.
 
 ## Antes de empezar
@@ -48,3 +51,12 @@ Ejecuta `helm uninstall lab18 -n opencost`, elimina la política `lab18-opencost
 [Índice de laboratorios](../README.md)
 
 [Instalación Helm](https://opencost.io/docs/installation/helm/) · [API de asignación](https://opencost.io/docs/integrations/api/).
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 17 · Pyroscope](17-pyroscope.md) · [Proyecto A · TLS + GitOps ➡️](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>
