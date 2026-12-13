@@ -9,3 +9,4 @@
 ## Próximo
 
 - Se incorporaron pruebas declarativas para las fases 6 y 7. Validan el endurecimiento de `pagos-api`, el contrato de scraping RED, las alertas Prometheus, la retención persistente de Loki, la recolección de Alloy y la correlación Loki-Tempo.
+- Se añadieron validaciones para las fases 8 a 10, cubriendo el pipeline OTLP/Tempo, las capacidades Hubble/Tetragon y las reglas SLO con burn-rate.

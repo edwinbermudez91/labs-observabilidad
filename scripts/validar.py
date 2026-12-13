@@ -88,6 +88,57 @@ class Laboratorios(unittest.TestCase):
         self.assertIn("datasourceUid: tempo", derived)
         self.assertIn("trace_id", derived)
 
+    def test_lab08_otel_tempo(self):
+        """Comprueba el pipeline OTLP, persistencia y enlace de trazas."""
+        base = ROOT / "manifiestos/lab-08-otel-tempo"
+        tempo = yaml.safe_load((base / "01-tempo-values.yaml").read_text())
+        self.assertEqual(tempo["tempo"]["retention"], "72h")
+        self.assertTrue(tempo["persistence"]["enabled"])
+        self.assertEqual(set(tempo["tempo"]["receivers"]["otlp"]["protocols"]), {"grpc", "http"})
+
+        documents = list(yaml.safe_load_all((base / "02-otel-collector.yaml").read_text()))
+        config = documents[0]["data"]["otel-collector.yaml"]
+        self.assertIn("memory_limiter", config)
+        self.assertIn("batch", config)
+        self.assertIn("otlp/tempo", config)
+        service = next(doc for doc in documents if doc["kind"] == "Service")
+        self.assertEqual({port["port"] for port in service["spec"]["ports"]}, {4317, 4318, 8888})
+
+        datasource = yaml.safe_load((base / "03-grafana-tempo-datasource.yaml").read_text())
+        content = datasource["data"]["tempo-datasource.yaml"]
+        self.assertIn("datasourceUid: loki", content)
+        self.assertIn("filterByTraceID: true", content)
+
+    def test_lab09_ebpf_y_hubble(self):
+        """Comprueba las métricas Hubble y la política de detección sensible."""
+        hubble = yaml.safe_load((ROOT / "manifiestos/lab-09-ebpf-hubble-tetragon/01-cilium-hubble-values.yaml").read_text())
+        self.assertTrue(hubble["hubble"]["enabled"])
+        self.assertTrue(hubble["hubble"]["relay"]["enabled"])
+        self.assertTrue(hubble["hubble"]["metrics"]["serviceMonitor"]["enabled"])
+        policy = yaml.safe_load((ROOT / "manifiestos/lab-09-ebpf-hubble-tetragon/03-tetragon-policy.yaml").read_text())
+        self.assertEqual(policy["kind"], "TracingPolicyNamespaced")
+        values = policy["spec"]["kprobes"][0]["selectors"][0]["matchArgs"][0]["values"]
+        self.assertEqual(set(values), {"/etc/passwd", "/etc/shadow"})
+        route = list(yaml.safe_load_all((ROOT / "manifiestos/lab-09-ebpf-hubble-tetragon/02-hubble-ui-route.yaml").read_text()))
+        self.assertEqual(route[0]["kind"], "ReferenceGrant")
+        self.assertEqual(route[1]["kind"], "HTTPRoute")
+
+    def test_lab10_slo_burn_rate(self):
+        """Comprueba el SLO 99.9%, presupuesto y ventanas de burn rate."""
+        base = ROOT / "manifiestos/lab-10-sre-slos"
+        documents = list(yaml.safe_load_all((base / "01-pagos-slo-rules.yaml").read_text()))
+        groups = documents[0]["spec"]["groups"]
+        recording = {rule["record"] for group in groups for rule in group["rules"] if "record" in rule}
+        self.assertIn("slo:pagos_api:error_budget_remaining_ratio", recording)
+        expressions = [rule["expr"] for group in groups for rule in group["rules"] if "alert" in rule]
+        self.assertTrue(any("14.4" in expr for expr in expressions))
+        self.assertTrue(any("6 * 0.001" in expr for expr in expressions))
+        alerts = {rule["alert"] for group in groups for rule in group["rules"] if "alert" in rule}
+        self.assertEqual(alerts, {"PagosApiSLOFastBurnCritical", "PagosApiSLOSlowBurnWarning"})
+        dashboard = yaml.safe_load((base / "02-slo-grafana-dashboard.yaml").read_text())
+        self.assertIn("pagos-api-slo.json", dashboard["data"])
+        self.assertIn("99.9%", dashboard["data"]["pagos-api-slo.json"])
+
     def test_manifiestos(self):
         for ruta in (ROOT / "manifiestos").rglob("*.yaml"):
             with self.subTest(ruta=ruta):
