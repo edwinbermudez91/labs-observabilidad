@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: minio
-          image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+          image: ghcr.io/intikhab49/minio-from-source@sha256:1025a6dd8452e6fe8d3fdf16dbce7c18f8417acd22e5abd7376d8322aee5edab
           args: [server, /data]
           envFrom:
             - secretRef: {name: lab14-minio}
@@ -44,6 +44,11 @@ spec:
       toPorts:
         - ports:
             - {port: "10901", protocol: TCP}
+    - fromEndpoints:
+        - matchLabels: {app.kubernetes.io/name: prometheus}
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}
   egress:
     - toEndpoints:
         - matchLabels: {app: lab14-minio}

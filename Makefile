@@ -1,8 +1,8 @@
 .DEFAULT_GOAL := help
-.PHONY: help validate lint test schemas charts secrets install smoke clean
+.PHONY: help validate lint test schemas charts secrets install smoke smoke-https clean
 
 help:
-	@echo "validate: pruebas locales y Helm | install: crear Kind | smoke: probar Kind | clean: eliminar ese Kind"
+	@echo "validate: pruebas locales y Helm | install: crear Kind | smoke: probar Kind | smoke-https: probar TLS en Kind | clean: eliminar ese Kind"
 
 validate: lint test schemas charts secrets
 
@@ -34,6 +34,9 @@ install:
 smoke:
 	scripts/cluster.sh check
 	KUBECONFIG="$(CURDIR)/.lab-kind/kubeconfig" python3 scripts/smoke.py
+
+smoke-https:
+	scripts/https-kind.sh
 
 clean:
 	scripts/cluster.sh delete

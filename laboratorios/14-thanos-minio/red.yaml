@@ -1,0 +1,46 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: lab14-query, namespace: monitoring}
+spec:
+  endpointSelector:
+    matchLabels: {run: lab14-query}
+  egress:
+    - toEndpoints:
+        - matchLabels: {app.kubernetes.io/name: prometheus}
+        - matchLabels: {app: lab14-store}
+      toPorts:
+        - ports:
+            - {port: "10901", protocol: TCP}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: lab14-store, namespace: monitoring}
+spec:
+  endpointSelector:
+    matchLabels: {app: lab14-store}
+  ingress:
+    - fromEndpoints:
+        - matchLabels: {run: lab14-query}
+      toPorts:
+        - ports:
+            - {port: "10901", protocol: TCP}
+  egress:
+    - toEndpoints:
+        - matchLabels: {app: lab14-minio}
+      toPorts:
+        - ports:
+            - {port: "9000", protocol: TCP}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: lab14-minio, namespace: monitoring}
+spec:
+  endpointSelector:
+    matchLabels: {app: lab14-minio}
+  ingress:
+    - fromEndpoints:
+        - matchLabels: {app.kubernetes.io/name: prometheus}
+        - matchLabels: {app: lab14-store}
+      toPorts:
+        - ports:
+            - {port: "9000", protocol: TCP}

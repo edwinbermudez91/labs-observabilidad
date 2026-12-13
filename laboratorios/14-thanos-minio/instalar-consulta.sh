@@ -2,7 +2,8 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-: "${LAB14_DISCOVERY:?Indica el Service Thanos Discovery en monitoring}"
+: "${LAB14_DISCOVERY:=prometheus-stack-kube-prom-thanos-discovery}"
+kubectl apply -f red.yaml
 kubectl apply -f - <<YAML
 apiVersion: v1
 kind: Service
@@ -25,7 +26,7 @@ spec:
       containers:
         - name: store
           image: quay.io/thanos/thanos:v0.39.2
-          args: [store, --objstore.config-file=/etc/thanos/objstore.yml, --data-dir=/var/thanos]
+          args: [store, --objstore.config-file=/etc/thanos/objstore.yml, --data-dir=/var/thanos, --sync-block-duration=15s]
           volumeMounts:
             - {name: config, mountPath: /etc/thanos, readOnly: true}
             - {name: index, mountPath: /var/thanos}
@@ -39,4 +40,5 @@ kubectl -n monitoring run lab14-query --image=quay.io/thanos/thanos:v0.39.2 --re
   query --query.replica-label=prometheus_replica \
   "--endpoint=dnssrv+_grpc._tcp.${LAB14_DISCOVERY}.monitoring.svc.cluster.local" \
   --endpoint=lab14-store.monitoring.svc.cluster.local:10901
+kubectl -n monitoring wait pod/lab14-query --for=condition=Ready --timeout=180s
 kubectl -n monitoring port-forward pod/lab14-query 19090:10902
