@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 import re
 import threading
 import unittest
@@ -171,13 +172,18 @@ class Laboratorios(unittest.TestCase):
         api = cargar("01-pagos-api.yaml")
         job = cargar("04-checkout-trace-generator.yaml")
         salida = io.StringIO()
-        with servidor(api["Handler"]) as pagos, servidor(Collector) as otel:
-            job.update(PAGOS_URL=pagos + "/orders", OTEL_URL=otel + "/v1/traces")
-            with contextlib.redirect_stdout(salida):
-                job["send_trace"]()
-                job["send_trace"](fail=True)
-            with urllib.request.urlopen(pagos + "/metrics", timeout=5) as resp:
-                metricas = resp.read().decode()
+        opener_previo = urllib.request._opener
+        urllib.request.install_opener(urllib.request.build_opener(urllib.request.ProxyHandler({})))
+        try:
+            with servidor(api["Handler"]) as pagos, servidor(Collector) as otel:
+                job.update(PAGOS_URL=pagos + "/orders", OTEL_URL=otel + "/v1/traces")
+                with contextlib.redirect_stdout(salida):
+                    job["send_trace"]()
+                    job["send_trace"](fail=True)
+                with urllib.request.urlopen(pagos + "/metrics", timeout=5) as resp:
+                    metricas = resp.read().decode()
+        finally:
+            urllib.request.install_opener(opener_previo)
         eventos = [json.loads(s) for s in salida.getvalue().splitlines() if s.startswith("{")]
         self.assertEqual([e["status"] for e in eventos], [200, 500])
         self.assertEqual(len(recibidas), 2)
@@ -191,6 +197,30 @@ class Laboratorios(unittest.TestCase):
             self.assertIn('status="%s"} 1\n' % evento["status"], metricas)
         self.assertIn('le="+Inf"} 2\n', metricas)
         self.assertRegex(metricas, r'pagos_http_request_duration_seconds_count\{[^}]+\} 2\n')
+
+    def test_laboratorios_avanzados(self):
+        """Comprueba sintaxis YAML y Python de los laboratorios avanzados (11-18)."""
+        base = ROOT / "laboratorios"
+        yamls = [
+            p for p in sorted(base.rglob("*"))
+            if p.suffix in {".yaml", ".yml"} and ".venv" not in p.parts
+        ]
+        self.assertTrue(yamls)
+        for ruta in yamls:
+            with self.subTest(ruta=ruta):
+                docs = [d for d in yaml.safe_load_all(ruta.read_text(encoding="utf-8")) if d is not None]
+                self.assertTrue(docs)
+                for doc in docs:
+                    self.assertIsInstance(doc, dict)
+
+        scripts_py = [
+            p for p in sorted(base.rglob("*.py"))
+            if ".venv" not in p.parts
+        ]
+        self.assertTrue(scripts_py)
+        for ruta in scripts_py:
+            with self.subTest(ruta=ruta):
+                compile(ruta.read_text(encoding="utf-8"), str(ruta), "exec")
 
 
 if __name__ == "__main__":

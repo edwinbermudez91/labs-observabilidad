@@ -1,8 +1,8 @@
 .DEFAULT_GOAL := help
-.PHONY: help validate lint docs-lint docs-links test schemas charts secrets install smoke smoke-https clean
+.PHONY: help validate lint docs-lint docs-links test schemas charts secrets install smoke smoke-https clean doctor clean-artifacts
 
 help:
-	@echo "validate: pruebas y charts | docs-lint: estructura documental | docs-links: enlaces locales | install: crear Kind | smoke: probar Kind | clean: eliminar ese Kind"
+	@echo "validate: pruebas y charts | docs-lint: estructura documental | docs-links: enlaces locales | doctor: revisar herramientas | install: crear Kind | smoke: probar Kind | clean: eliminar ese Kind"
 
 validate: lint docs-lint docs-links test schemas charts secrets
 
@@ -23,7 +23,7 @@ test:
 	python3 scripts/reglas.py
 
 schemas:
-	find manifiestos -name '*.yaml' ! -name '*values.yaml' -print0 | xargs -0 kubeconform -strict -summary -kubernetes-version 1.34.0 -skip CiliumNetworkPolicy,Gateway,HTTPRoute,ReferenceGrant,TracingPolicyNamespaced,ServiceMonitor,PrometheusRule
+	find manifiestos laboratorios -path '*/.venv' -prune -o -type f -name '*.yaml' ! -name '*values.yaml' -print0 | xargs -0 kubeconform -strict -summary -kubernetes-version 1.34.0 -skip CiliumNetworkPolicy,Gateway,HTTPRoute,ReferenceGrant,TracingPolicyNamespaced,ServiceMonitor,PrometheusRule
 
 charts:
 	scripts/charts.sh render
@@ -46,3 +46,15 @@ smoke-https:
 
 clean:
 	scripts/cluster.sh delete
+
+doctor:
+	@for cmd in python3 docker kind kubectl helm shellcheck yamllint kubeconform gitleaks promtool; do \
+		if command -v $$cmd >/dev/null 2>&1; then \
+			echo "[OK]   $$cmd"; \
+		else \
+			echo "[MISS] $$cmd"; \
+		fi; \
+	done
+
+clean-artifacts:
+	rm -rf .lab-kind laboratorios/15-otel-python-java/.venv laboratorios/11-https-cert-manager/lab11.crt
