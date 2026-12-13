@@ -1,5 +1,8 @@
 # 04. Exposición de Servicios mediante Gateway API y Cilium
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 03 · Grafana](03-instalacion-grafana.md) · [05 · Prometheus Linux ➡️](../prometheus-linux/README.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 ## Antes de empezar
 
 Requiere Cilium con Gateway API habilitada y los servicios del Lab 02. En Kind, `make install` ya configura Gateway API. Para usar otro clúster, sigue la instalación manual al final de esta guía antes de crear rutas. Ejecuta desde la raíz y comprueba el contexto.
@@ -125,3 +128,12 @@ kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/re
 ```
 
 Una vez que Cilium tiene activada la compatibilidad, gestionará de forma transparente los manifiestos que definiremos a continuación en la carpeta de `manifiestos/gateway-api/`.
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 03 · Grafana](03-instalacion-grafana.md) · [05 · Prometheus Linux ➡️](../prometheus-linux/README.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

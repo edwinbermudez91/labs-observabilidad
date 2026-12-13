@@ -1,5 +1,8 @@
 # Guía de Instalación y Arquitectura de Prometheus en Servidores Linux
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 04 · Gateway API](../documentacion/04-exposicion-gateway-api.md) · [06 · Métricas RED ➡️](../documentacion/06-instrumentacion-red-alertas.md) · [🩺 Diagnóstico](../documentacion/compatibilidad-y-diagnostico.md)
+
 Este directorio contiene los recursos y scripts necesarios para desplegar **Prometheus** y **Node Exporter** en un entorno de servidor Linux (VM o Bare-Metal) de forma automatizada para el laboratorio.
 
 ---
@@ -163,3 +166,12 @@ Para completar tu pila de observabilidad, puedes agregar este servidor de Promet
 3. En la sección **Connection**, introduce la URL desde el proceso de Grafana (debe compartir host o disponer del túnel): `http://127.0.0.1:9090`.
 4. Haz clic en **Save & test**.
 5. **Importar Dashboard Recomendado**: Para visualizar el estado del hardware de este servidor Linux al instante, te sugerimos importar el Dashboard Oficial **Node Exporter Full** utilizando el ID `1860`.
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 04 · Gateway API](../documentacion/04-exposicion-gateway-api.md) · [06 · Métricas RED ➡️](../documentacion/06-instrumentacion-red-alertas.md) · [🩺 Diagnóstico](../documentacion/compatibilidad-y-diagnostico.md)
+
+</div>

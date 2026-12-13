@@ -1,5 +1,8 @@
 # 01. Introducción y Arquitectura de Componentes de Observabilidad
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 00 · Entorno](00-preparacion-entorno.md) · [02 · Prometheus ➡️](02-instalacion-prometheus.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Explicar cómo una aplicación expone métricas y cómo Prometheus y Grafana las convierten en información observable.
 
 ## Antes de empezar
@@ -131,3 +134,12 @@ Dado que Prometheus realiza cientos o miles de peticiones HTTP por segundo en cl
 Con **Cilium**:
 1. **Rendimiento eBPF**: La redirección del tráfico omitiendo la pila de red tradicional (iptables bypass) reduce drásticamente la latencia de las consultas HTTP de Prometheus.
 2. **Políticas Basadas en Identidad**: CiliumNetworkPolicy permite restringir que únicamente los Pods con la etiqueta `app: prometheus` puedan realizar peticiones a los puertos `/metrics` de otros pods, garantizando seguridad sin afectar el rendimiento de red.
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 00 · Entorno](00-preparacion-entorno.md) · [02 · Prometheus ➡️](02-instalacion-prometheus.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

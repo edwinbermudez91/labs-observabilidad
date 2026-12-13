@@ -1,5 +1,8 @@
 # 11. HTTPS con cert-manager y Gateway API
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 10 · SLOs SRE](10-sre-slos-burn-rate.md) · [12 · Alertmanager ➡️](12-alertmanager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Obtener un certificado de una CA de laboratorio y comprobar que Grafana responde por HTTPS a través de Gateway API.
 
 Completa la [preparación del entorno](00-preparacion-entorno.md) y confirma el kubeconfig en cada terminal nueva antes de aplicar recursos.
@@ -44,3 +47,12 @@ Quita el listener `lab11-https` del Gateway, elimina los recursos de Certificate
 [Siguiente: Alertmanager](12-alertmanager.md) · [Índice](../README.md)
 
 [Referencia oficial de Gateway y cert-manager](https://cert-manager.io/docs/usage/gateway/).
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 10 · SLOs SRE](10-sre-slos-burn-rate.md) · [12 · Alertmanager ➡️](12-alertmanager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

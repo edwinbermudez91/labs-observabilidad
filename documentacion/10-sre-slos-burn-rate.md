@@ -1,5 +1,8 @@
 # 10. Ingeniería SRE: `SLIs`, `SLOs`, `Error Budgets` y Alertas *Burn-Rate*
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 09 · eBPF Hubble/Tetragon](09-ebpf-hubble-tetragon.md) · [11 · HTTPS TLS ➡️](11-https-cert-manager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 Despertar a un ingeniero a las 3:00 a.m. porque "la CPU subió al 85% durante 1 minuto" causa **fatiga de alertas** si los usuarios siguen comprando sin problemas. En la ingeniería **SRE (Site Reliability Engineering)** solo alertamos cuando **el presupuesto mensual de errores del usuario se está quemando peligrosamente rápido**.
 
 ---
@@ -86,3 +89,12 @@ La latencia de cálculo usa ventanas temporales. La alerta puede no activarse si
 ## Limpieza
 
 Detén la generación de carga si sigue activa. En Kind conserva las reglas y dashboard para los labs siguientes. Al finalizar el recorrido completo, `make clean` elimina el clúster. En clúster aislado, elimina el PrometheusRule y ConfigMap del Lab 10 después de guardar evidencias.
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 09 · eBPF Hubble/Tetragon](09-ebpf-hubble-tetragon.md) · [11 · HTTPS TLS ➡️](11-https-cert-manager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

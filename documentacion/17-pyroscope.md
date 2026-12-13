@@ -1,5 +1,8 @@
 # 17. Profiling continuo con Grafana Pyroscope
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 16 · GameDay](16-gameday.md) · [18 · OpenCost ➡️](18-opencost.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Localizar una función que consume CPU y comparar el perfil antes y después de reducir trabajo activo.
 
 ## Antes de empezar
@@ -48,3 +51,12 @@ Detén el proceso Python y el servidor con Ctrl+C o `docker stop lab17-pyroscope
 [Siguiente: OpenCost](18-opencost.md) · [Índice](../README.md)
 
 [SDK Python](https://grafana.com/docs/pyroscope/latest/configure-client/language-sdks/python/) · [Datasource](https://grafana.com/docs/grafana/latest/datasources/pyroscope/configure/).
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 16 · GameDay](16-gameday.md) · [18 · OpenCost ➡️](18-opencost.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

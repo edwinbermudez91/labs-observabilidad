@@ -1,5 +1,8 @@
 # 12. Alertmanager y entrega de notificaciones
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 11 · HTTPS TLS](11-https-cert-manager.md) · [13 · Argo CD ➡️](13-argocd.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Enviar alertas de distintas severidades y comprobar el filtrado del receptor.
 
 ## Antes de empezar
@@ -44,3 +47,12 @@ docker network rm lab12
 [Siguiente: Argo CD](13-argocd.md) · [Índice](../README.md)
 
 [Documentación oficial de Alertmanager](https://prometheus.io/docs/alerting/latest/configuration/).
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 11 · HTTPS TLS](11-https-cert-manager.md) · [13 · Argo CD ➡️](13-argocd.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

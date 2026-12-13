@@ -1,5 +1,8 @@
 # 14. Alta disponibilidad con Thanos y MinIO
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 13 · Argo CD](13-argocd.md) · [15 · OTel Python/Java ➡️](15-otel-python-java.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Consultar dos réplicas de Prometheus, deduplicar sus métricas y leer bloques históricos desde almacenamiento de objetos.
 
 ## Antes de empezar
@@ -57,3 +60,12 @@ Elimina Query, Store Gateway y las políticas del laboratorio. Restaura réplica
 [Siguiente: OpenTelemetry Python y Java](15-otel-python-java.md) · [Índice](../README.md)
 
 [Sidecar de Thanos](https://thanos.io/tip/components/sidecar.md) · [Query y deduplicación](https://thanos.io/tip/components/query.md).
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 13 · Argo CD](13-argocd.md) · [15 · OTel Python/Java ➡️](15-otel-python-java.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

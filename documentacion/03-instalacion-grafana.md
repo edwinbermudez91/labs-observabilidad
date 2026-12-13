@@ -1,5 +1,8 @@
 # 03. Instalación, Aprovisionamiento y Tableros en Grafana
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 02 · Prometheus](02-instalacion-prometheus.md) · [04 · Gateway API ➡️](04-exposicion-gateway-api.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 Esta guía se centra en **Grafana**, la capa de visualización interactiva y análisis de datos de nuestra pila de observabilidad. Explicaremos cómo funciona el aprovisionamiento automático "como código" (GitOps), la estructura del servidor y las directrices de seguridad para producción.
 
 ## Antes de empezar
@@ -159,3 +162,12 @@ Nuestra instalación de `kube-prometheus-stack` viene preconfigurada con un conj
 ## Limpieza
 
 Elimina solo el ConfigMap creado para tu dashboard. Mantén los manifiestos base que usan los laboratorios siguientes. Detén los procesos de port-forward con Ctrl+C.
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 02 · Prometheus](02-instalacion-prometheus.md) · [04 · Gateway API ➡️](04-exposicion-gateway-api.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

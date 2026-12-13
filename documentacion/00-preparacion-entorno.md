@@ -1,5 +1,8 @@
 # Preparar el entorno de laboratorio
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [01 · Arquitectura ➡️](01-introduccion-y-arquitectura.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Elegir una ruta, verificar herramientas y asegurarse de que los comandos se ejecutan en el entorno previsto.
 
 ## Rutas disponibles
@@ -45,3 +48,12 @@ En cada terminal nueva, repite la exportación de `KUBECONFIG`. Antes de ejecuta
 ## Continuar
 
 Empieza por [01 · Introducción y arquitectura](01-introduccion-y-arquitectura.md) o elige una práctica independiente en el [README](../README.md).
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [01 · Arquitectura ➡️](01-introduccion-y-arquitectura.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>

@@ -1,5 +1,8 @@
 # 16. Observability GameDay
 
+<!-- NAV:TOP -->
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 15 · OTel Python/Java](15-otel-python-java.md) · [17 · Pyroscope ➡️](17-pyroscope.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
 **Objetivo** — Diagnosticar tres incidentes con señales distintas, explicar su causa y demostrar recuperación.
 
 ## Antes de empezar
@@ -96,3 +99,12 @@ Desde la raíz, ejecuta `laboratorios/16-gameday/escenario.sh` con `errores`, `l
 Ejecuta la recuperación del escenario activo y comprueba que la política temporal ya no existe. Deja terminar las cargas. No limpies el clúster Kind mientras otros estudiantes lo estén usando.
 
 [Siguiente: Pyroscope](17-pyroscope.md) · [Índice](../README.md)
+
+<!-- NAV:BOTTOM -->
+---
+
+<div align="center">
+
+[🏠 Catálogo](../README.md#catlogo) · [⬅️ 15 · OTel Python/Java](15-otel-python-java.md) · [17 · Pyroscope ➡️](17-pyroscope.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+
+</div>
