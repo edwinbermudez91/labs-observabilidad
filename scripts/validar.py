@@ -36,6 +36,58 @@ def servidor(handler):
 
 
 class Laboratorios(unittest.TestCase):
+    def test_lab06_red_y_scrape(self):
+        """Comprueba el contrato declarativo del laboratorio de métricas RED."""
+        base = ROOT / "manifiestos/lab-06-red-metrics"
+        docs = {}
+        for ruta in sorted(base.glob("*.yaml")):
+            for documento in yaml.safe_load_all(ruta.read_text()):
+                if documento:
+                    docs[documento["kind"]] = documento
+
+        deployment = docs["Deployment"]
+        container = deployment["spec"]["template"]["spec"]["containers"][0]
+        self.assertTrue(deployment["spec"]["replicas"] >= 2)
+        self.assertTrue(container["securityContext"]["readOnlyRootFilesystem"])
+        self.assertFalse(container["securityContext"]["allowPrivilegeEscalation"])
+        self.assertEqual(container["ports"][0]["name"], "http-metrics")
+
+        monitor = docs["ServiceMonitor"]["spec"]
+        self.assertEqual(monitor["namespaceSelector"]["matchNames"], ["demo-app"])
+        self.assertEqual(monitor["endpoints"][0]["path"], "/metrics")
+        self.assertEqual(monitor["endpoints"][0]["interval"], "15s")
+
+        rules = docs["PrometheusRule"]["spec"]["groups"]
+        recording = {rule["record"] for group in rules for rule in group["rules"] if "record" in rule}
+        self.assertEqual(recording, {
+            "service:pagos_http_requests:rate1m",
+            "service:pagos_http_errors:ratio_rate1m",
+            "service:pagos_http_duration:p95_1m",
+        })
+        alerts = {rule["alert"] for group in rules for rule in group["rules"] if "alert" in rule}
+        self.assertEqual(alerts, {"PagosApiHighErrorRate", "PagosApiHighLatencyP95"})
+
+    def test_lab07_logs_y_correlacion(self):
+        """Comprueba retención, recolección y enlace Loki -> Tempo."""
+        loki = yaml.safe_load((ROOT / "manifiestos/lab-07-loki-alloy/01-loki-values.yaml").read_text())
+        self.assertEqual(loki["deploymentMode"], "SingleBinary")
+        self.assertEqual(loki["loki"]["schemaConfig"]["configs"][0]["schema"], "v13")
+        self.assertEqual(loki["loki"]["limits_config"]["retention_period"], "168h")
+        self.assertTrue(loki["singleBinary"]["persistence"]["enabled"])
+
+        alloy = yaml.safe_load((ROOT / "manifiestos/lab-07-loki-alloy/02-alloy-values.yaml").read_text())
+        config = alloy["alloy"]["configMap"]["content"]
+        self.assertIn('names = ["demo-app"]', config)
+        self.assertIn('url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"', config)
+        for label in ("namespace", "app", "container", "pod"):
+            self.assertIn(f'target_label  = "{label}"', config)
+        self.assertNotIn("__meta_kubernetes_pod_uid", config)
+
+        datasource = yaml.safe_load((ROOT / "manifiestos/lab-07-loki-alloy/03-grafana-loki-datasource.yaml").read_text())
+        derived = datasource["data"]["loki-datasource.yaml"]
+        self.assertIn("datasourceUid: tempo", derived)
+        self.assertIn("trace_id", derived)
+
     def test_manifiestos(self):
         for ruta in (ROOT / "manifiestos").rglob("*.yaml"):
             with self.subTest(ruta=ruta):
