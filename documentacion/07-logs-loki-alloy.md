@@ -35,6 +35,8 @@ flowchart LR
 
 ## 2. Despliegue Paso a Paso
 
+Completa los labs 06 y 08 y confirma el kubeconfig del clúster de práctica. El chart requiere almacenamiento dinámico para Loki. Ejecuta desde la raíz del repositorio.
+
 Antes de instalar, comprueba con `kubectl get storageclass` que hay una clase predeterminada con aprovisionamiento dinámico. Loki y Tempo solicitan 5 Gi cada uno. Los tres PV estáticos del Lab 02 ya están reservados para otros servicios. Si el clúster solo tiene `localhost`, añade `--set singleBinary.persistence.enabled=false` al comando de Helm de este paso para usar almacenamiento efímero. Los datos se perderán al recrear el pod.
 
 ### Paso 1: Añadir el Repositorio Oficial de Grafana e Instalar Loki
@@ -59,6 +61,14 @@ helm upgrade --install alloy grafana/alloy --version 1.16.1 \
 kubectl apply -f manifiestos/lab-07-loki-alloy/03-grafana-loki-datasource.yaml
 kubectl get pods -n monitoring -l 'app.kubernetes.io/name in (loki, alloy)'
 ```
+
+**Resultado esperado** — Loki y Alloy muestran pods disponibles. Genera pedidos con `scripts/carga.sh normal`, abre Grafana Explore, selecciona Loki y consulta:
+
+```logql
+{namespace="demo-app", app="pagos-api"} | json
+```
+
+Debe aparecer un evento JSON con `service`, `status`, `latency_ms` y `trace_id`. Si no aparece, revisa permisos y logs de Alloy, y el estado de Loki.
 
 ---
 

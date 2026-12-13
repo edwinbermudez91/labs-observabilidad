@@ -8,9 +8,14 @@ La columna de recursos indica una reserva recomendada para el entorno de prácti
 | 05 | Prometheus 2.52.0 y Node Exporter 1.8.1, systemd, amd64 o arm64 | 2 CPU / 2 GiB | 10 GiB iniciales |
 | 07–08 | Loki 7.7.0, Alloy 1.16.1, Tempo 3.2.2, Collector 0.114.0 | Dentro de la reserva de Kind | 10 GiB adicionales en PVC |
 | 09 | Cilium 1.20.5 y Tetragon 1.8.0 | Dentro de la reserva de Kind | Almacenamiento de logs del nodo |
-| 11–13 | La pila base más cert-manager y Argo CD compatibles con Kubernetes 1.34 | 2 CPU / 3 GiB adicionales | 2 GiB de margen |
-| 14 | Docker Compose, Thanos y MinIO indicados en la guía | 2 CPU / 3 GiB adicionales | 10 GiB iniciales |
-| 15–18 | SDK y herramientas que indica cada guía | 2 CPU / 3 GiB adicionales si se ejecutan juntos | 5 GiB iniciales |
+| 11 | La pila base y cert-manager 1.21.3 | 2 CPU / 3 GiB adicionales | 2 GiB de margen |
+| 12 | Docker, Alertmanager 0.28.1, curl | Herramientas en contenedores | Imágenes Docker |
+| 13 | La pila base, Argo CD y un repositorio Git accesible | 2 CPU / 3 GiB adicionales | 2 GiB de margen |
+| 14 | Clúster Kubernetes dedicado, Helm, Cilium, Thanos y MinIO | 2 CPU / 3 GiB adicionales | PVC de Prometheus más 10 GiB |
+| 15 | Lab 08, Python 3.12, JDK 21, agente OTel Java 2.26.1 | Local más stack del Lab 08 | Dependencias Python y agente Java |
+| 16 | Kind con los labs 06–10 | Incluido en la reserva de Kind | Incluido en almacenamiento de Kind |
+| 17 | Docker y Python local | Servidor local | Entorno virtual local |
+| 18 | Kubernetes, Prometheus, kubelet y kube-state-metrics | 2 CPU / 3 GiB adicionales | Depende del almacenamiento dinámico |
 
 | Componente | Qué comprobar |
 |---|---|

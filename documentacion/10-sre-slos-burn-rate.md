@@ -39,7 +39,11 @@ flowchart LR
 
 ## 2. Despliegue Paso a Paso
 
-Requiere el Lab 06. Las reglas usan las solicitudes observadas en los últimos 30 días. Prometheus conserva hasta 31 días o 16 GB, lo que ocurra primero. Con menos historial el resultado es parcial. Sin solicitudes no se calcula disponibilidad. Las equivalencias temporales suponen tráfico constante.
+Requiere el Lab 06. Las reglas usan solicitudes de los últimos 30 días. Con menos historial, el presupuesto es parcial. Sin solicitudes no se calcula disponibilidad. Las equivalencias temporales suponen tráfico constante.
+
+### Antes de empezar
+
+Confirma que pagos-api está desplegado y Prometheus recibe métricas. Ejecuta desde la raíz del repositorio con el kubeconfig del clúster de laboratorio.
 
 ```bash
 # 1. Aplicar Recording Rules y Alertas Multi-Window Burn-Rate
@@ -48,6 +52,14 @@ kubectl apply -f manifiestos/lab-10-sre-slos/01-pagos-slo-rules.yaml
 # 2. Aprovisionar el Dashboard SRE de SLO y Error Budget en Grafana (GitOps)
 kubectl apply -f manifiestos/lab-10-sre-slos/02-slo-grafana-dashboard.yaml
 ```
+
+Espera a que Prometheus reconozca las reglas:
+
+```bash
+kubectl -n monitoring get prometheusrule pagos-api-slo-burn-rate
+```
+
+El recurso debe existir y las reglas estar saludables en la vista **Status → Rules** de Prometheus. Si no aparece, comprueba selector `release: prometheus-stack` y las métricas base del Lab 06.
 
 ---
 
@@ -59,6 +71,8 @@ Un SLO de `99.9%` permite `0.1%` de errores (`0.001`). Un **Fast Burn de `14.4x`
 # Enviar mezcla de tráfico con ~5% de fallos (1 fallo cada 20 peticiones -> ~50x Burn Rate)
 scripts/carga.sh slo
 ```
+
+La carga utiliza tráfico sintético y puede activar una alerta. Ejecútala solo en el entorno de práctica.
 
 La prueba dura unos cuatro minutos. La alerta exige que ambas ventanas superen el umbral durante 2 minutos. El tráfico sano previo puede diluir los fallos. Con solo el tráfico de prueba, el presupuesto se agota.
 

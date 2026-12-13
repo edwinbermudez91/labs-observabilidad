@@ -47,13 +47,24 @@ flowchart LR
 
 ## 2. Despliegue Paso a Paso
 
+### Paso 1 · Comprobar el contexto y los prerrequisitos
+
+Ejecuta desde la raíz del repositorio. Para Kind, exporta KUBECONFIG en cada terminal nueva. Requiere que el stack Prometheus ya esté instalado.
+
+```bash
+kubectl config current-context
+kubectl get namespace demo-app monitoring
+```
+
+### Paso 2 · Aplicar la aplicación
+
 ### Paso 1: Desplegar el Microservicio `pagos-api` (Endurecido `non-root`)
 ```bash
 kubectl apply -f manifiestos/lab-06-red-metrics/01-pagos-api.yaml
 kubectl get pods -n demo-app
 ```
 
-### Paso 2: Activar el Radar (`ServiceMonitor`), el Cerebro (`PrometheusRule`) y el Dashboard GitOps
+### Paso 3: Activar el `ServiceMonitor`, las reglas y el Dashboard GitOps
 ```bash
 kubectl apply -f manifiestos/lab-06-red-metrics/02-servicemonitor.yaml
 kubectl apply -f manifiestos/lab-06-red-metrics/03-prometheusrule.yaml
@@ -64,7 +75,11 @@ kubectl apply -f manifiestos/lab-06-red-metrics/04-grafana-dashboard.yaml
 
 ---
 
-## 3. Prueba de Fuego: Generar Tráfico Sano vs Inyectar Fallos (`Chaos Test`)
+**Resultado esperado** — El Deployment muestra dos réplicas disponibles. En Prometheus aparecen dos targets `pagos-api` con estado `UP`. En Grafana aparece el tablero **Lab 06 - Pagos API (Metodo RED)**. El scraping tarda uno o dos ciclos.
+
+Si faltan targets, comprueba el label del Service, el selector y el puerto nombrado `http-metrics`. Si el Pod no inicia, consulta `kubectl describe pod` y `kubectl logs`.
+
+## 4. Prueba de fuego: tráfico normal y errores
 
 ### A. Simular tráfico normal (`HTTP 200`)
 ```bash

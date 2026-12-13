@@ -64,10 +64,39 @@ data:
     {
       "annotations": {},
       "editable": false,
-      "title": "Tablero de Producción",
-      ...
+      "title": "Laboratorio · Mi primer dashboard",
+      "schemaVersion": 39,
+      "version": 1,
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Targets disponibles",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "targets": [{"expr": "up", "legendFormat": "{{job}} / {{instance}}"}],
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 0}
+        }
+      ]
     }
 ```
+
+Guarda el JSON completo en la clave del ConfigMap. Tras aplicar el manifiesto, busca **Laboratorio · Mi primer dashboard** en Grafana. Con el stack base, el panel `up` debe mostrar series. El UID del datasource puede variar entre instalaciones. Si el panel aparece vacío, comprueba el datasource Prometheus en **Connections → Data sources** y que existan targets en estado `UP`.
+
+### Verificar el acceso local a Grafana
+
+En una terminal con el kubeconfig del entorno:
+
+```bash
+kubectl -n monitoring port-forward svc/prometheus-stack-grafana 13000:80
+```
+
+Abre `http://127.0.0.1:13000`. En otra terminal puedes validar la respuesta:
+
+```bash
+curl -fsS http://127.0.0.1:13000/api/health
+```
+
+Se espera JSON con `"database":"ok"`. Detén el port-forward con Ctrl+C al terminar.
 
 ---
 

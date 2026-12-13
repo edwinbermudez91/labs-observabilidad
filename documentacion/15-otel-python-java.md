@@ -1,23 +1,52 @@
 # 15. Instrumentar Python y Java con OpenTelemetry
 
-Requiere el Lab 08, Python 3.12, JDK 21 y un agente Java de OpenTelemetry descargado desde sus publicaciones oficiales. Abre el Collector en loopback:
+**Objetivo** — Seguir una solicitud desde Python a Java y localizar ambos servicios en una misma traza.
+
+## Antes de empezar
+
+Requiere el Lab 08, Python 3.12, JDK 21 y el agente Java de OpenTelemetry 2.26.1. Se necesitan tres terminales. Ejecuta desde la raíz del repositorio.
+
+## Arquitectura
+
+```mermaid
+sequenceDiagram
+    participant U as Cliente Python
+    participant P as Servidor Python
+    participant J as Servidor Java
+    participant O as Collector OTLP
+    participant T as Tempo
+    U->>P: HTTP con contexto de traza
+    P->>J: Llamada HTTP instrumentada
+    P-->>U: HTTP 204
+    P->>O: Exporta spans
+    J->>O: Exporta spans
+    O->>T: OTLP
+```
+
+## Paso 1 · Abrir el Collector
 
 ```bash
 laboratorios/15-otel-python-java/collector.sh
 ```
 
-En otra terminal arranca el servidor incluido con el [agente Java 2.26.1](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/tag/v2.26.1).
+Mantén abierta la primera terminal. En otra terminal, arranca el servidor incluido con el [agente Java 2.26.1](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/tag/v2.26.1).
 
 ```bash
 OTEL_JAVA_AGENT=/ruta/al/opentelemetry-javaagent.jar laboratorios/15-otel-python-java/servidor.sh
 ```
 
-En una tercera terminal ejecuta el cliente. El script comprueba HTTP 204 e imprime el ID de la traza. Las dependencias directas de Python están fijadas en el directorio del laboratorio.
+La variable debe apuntar al JAR descargado. En una tercera terminal ejecuta el cliente:
 
 ```bash
 laboratorios/15-otel-python-java/cliente.sh
 ```
 
-Busca ese ID en Grafana Explore con el datasource Tempo. Comprueba que aparezcan `lab15-python` y `lab15-java` en una única traza. Detén Java y el port-forward al terminar.
+El cliente debe imprimir `trace_id=` seguido de 32 caracteres hexadecimales. Anota el ID. Busca la traza en Grafana Explore con el datasource Tempo y comprueba que aparecen `lab15-python` y `lab15-java` dentro de la misma traza. Si solo aparece un servicio, comprueba el endpoint OTLP del Collector y los logs de ambos procesos.
+
+## Limpieza
+
+Detén cliente, servidor Java y el port-forward de Collector con Ctrl+C. La ejecución crea un entorno virtual local dentro de la carpeta del lab. Elimínalo al finalizar si ya no lo necesitas.
+
+[Siguiente: GameDay](16-gameday.md) · [Índice](../README.md)
 
 [Instrumentación de Python](https://opentelemetry.io/docs/zero-code/python/) · [Agente Java](https://opentelemetry.io/docs/zero-code/java/agent/).

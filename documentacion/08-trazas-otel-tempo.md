@@ -43,6 +43,8 @@ flowchart LR
 
 ## 2. Despliegue Paso a Paso
 
+Completa el Lab 06 y el Lab 07 para poder correlacionar trazas con solicitudes y registros. Confirma el kubeconfig antes de aplicar recursos. Ejecuta los comandos desde la raíz.
+
 > 💡 **Compatible con Zero-Trust:** El archivo [`cilium-network-policies.yaml`](../manifiestos/seguridad/cilium-network-policies.yaml) ya incluye las reglas `allow-loki-and-alloy`, `allow-otel-and-tempo` y `allow-tempo` para permitir la ingesta OTLP (`:4317`/`:4318`) y las consultas de Grafana (`:3100`/`:3200`).
 
 Antes de instalar, comprueba con `kubectl get storageclass` que hay una clase predeterminada con aprovisionamiento dinámico. Loki y Tempo solicitan 5 Gi cada uno. Los tres PV estáticos del Lab 02 ya están reservados para otros servicios. Si el clúster solo tiene `localhost`, añade `--set persistence.enabled=false` al comando de Helm de este paso para usar almacenamiento efímero. Los datos se perderán al recrear el pod.
@@ -70,6 +72,16 @@ El Job llama a `pagos-api` del Lab 06 y construye los tres spans. PostgreSQL es 
 kubectl apply -f manifiestos/lab-08-otel-tempo/04-checkout-trace-generator.yaml
 kubectl logs -n demo-app job/checkout-trace-generator -f
 ```
+
+**Resultado esperado** — El Job imprime quince líneas `trace_id=...`. Al menos algunas solicitudes terminan con HTTP 500 de manera intencional. Grafana Explore debe encontrar la misma traza en Tempo y el evento relacionado en Loki.
+
+Consulta el identificador completo en Loki:
+
+```logql
+{namespace="demo-app", app="pagos-api"} | json | trace_id != ""
+```
+
+Si no se recibe la traza, verifica la disponibilidad del Collector y sus logs. Si hay traza pero no enlace, revisa las fuentes de datos y el campo `trace_id` del evento.
 
 ---
 
