@@ -155,3 +155,15 @@ labs-observabilidad/
 ## Licencia
 
 Distribuido bajo la [licencia MIT](LICENSE).
+
+<details>
+<summary><img src="./assets/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🚀 Ecosistema de Repositorios Relacionados</b></summary>
+<br>
+
+| Repositorio | Enfoque |
+| :--- | :--- |
+| [**☸️ `Fundamentos-Kubernetes`**](https://github.com/edwinbermudez91/Fundamentos-Kubernetes) | Punto de partida (7 semanas desde cero hasta Helm y Proyecto Final). |
+| [**🛡️ `blindando-kubernetes`**](https://github.com/edwinbermudez91/blindando-kubernetes) | Laboratorios prácticos de seguridad y *hardening* para **CKS**. |
+| [**🔄 `argocd`**](https://github.com/edwinbermudez91/argocd) | Guía de estudio y laboratorios paso a paso para la certificación **CNCF CAPA**. |
+
+</details>
