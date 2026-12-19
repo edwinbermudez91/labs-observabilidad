@@ -4,29 +4,41 @@
 
 **Aprende observabilidad paso a paso.** Despliega una pila completa con Prometheus y Grafana, instrumenta aplicaciones, correlaciona métricas, logs, trazas y eventos de kernel eBPF, y diagnostica incidentes reales desde la alerta hasta la causa raíz.
 
-[![Validación](https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/validacion.yml/badge.svg)](https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/validacion.yml)
-[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-2563eb.svg)](LICENSE)
-![Labs](https://img.shields.io/badge/Laboratorios-18_Pr%C3%A1cticas_%2B_3_Proyectos-059669.svg)
-![Idioma](https://img.shields.io/badge/Idioma-Espa%C3%B1ol-7c3aed.svg)
+<p align="center">
+  <a href="https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/validacion.yml"><img src="https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/validacion.yml/badge.svg" alt="Validación" /></a>
+  <a href="https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/check-links.yml"><img src="https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/check-links.yml/badge.svg" alt="Validar Enlaces" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-2563eb.svg" alt="Licencia MIT" /></a>
+  <img src="https://img.shields.io/badge/Laboratorios-18_Pr%C3%A1cticas_%2B_3_Proyectos-059669.svg" alt="18 Prácticas + 3 Proyectos" />
+  <img src="https://img.shields.io/badge/Idioma-Espa%C3%B1ol-7c3aed.svg" alt="Español" />
+</p>
 
-[⚡ Empieza aquí](#empieza-aqu) · [🧭 Ruta visual](#ruta-de-aprendizaje) · [📚 Catálogo](#catlogo) · [🎓 Proyectos integradores](#proyectos-integradores) · [🩺 Compatibilidad](documentacion/compatibilidad-y-diagnostico.md)
+<p align="center">
+  <a href="#empieza-aqui"><b>⚡ Empieza aquí</b></a> ·
+  <a href="#ruta-de-aprendizaje"><b>🧭 Ruta visual</b></a> ·
+  <a href="#catalogo"><b>📚 Catálogo</b></a> ·
+  <a href="#proyectos-integradores"><b>🎓 Proyectos integradores</b></a> ·
+  <a href="./documentacion/compatibilidad-y-diagnostico.md"><b>🩺 Compatibilidad</b></a>
+</p>
 
 </div>
 
-> **Nota educativa:** 18 prácticas con Kubernetes, Prometheus, Grafana, Loki, Tempo, OpenTelemetry, Cilium, Thanos, Pyroscope y OpenCost. Los umbrales, tarifas y cargas son sintéticos y demostrativos; revisa y endurece las configuraciones antes de llevarlas a producción.
+> [!NOTE]
+> **18 prácticas guiadas** con Kubernetes, Prometheus, Grafana, Loki, Tempo, OpenTelemetry, Cilium, Thanos, Pyroscope y OpenCost. Los umbrales, tarifas y cargas son sintéticos y demostrativos; revisa y endurece las configuraciones antes de llevarlas a producción.
 
 ---
 
-## Empieza aquí
+<a id="empieza-aqui"></a>
+
+## ⚡ Empieza aquí
 
 Elige la ruta según tu entorno. Para el recorrido completo en Kubernetes, **Kind** crea un clúster aislado llamado `labs-observabilidad` sin tocar tu contexto global de `kubectl`.
 
 | Entorno | Requisitos mínimos | Punto de entrada |
 | :--- | :--- | :--- |
-| **Kind local (Recomendado)** | Docker (8 GiB RAM), Kind 0.33, `kubectl`, Helm, Python 3.9+ | [00. Preparar el entorno](documentacion/00-preparacion-entorno.md) → `make install` |
-| **Kubernetes existente** | Clúster de laboratorio, `kubectl`, Helm y StorageClass dinámico | [01. Introducción y arquitectura](documentacion/01-introduccion-y-arquitectura.md) |
-| **Servidor Linux (`systemd`)** | VM Ubuntu/Debian/RHEL (`amd64`/`arm64`) y `sudo` | [05. Prometheus en Linux](prometheus-linux/README.md) |
-| **Docker local (sin K8s)** | Docker y `curl` | [12. Alertmanager](documentacion/12-alertmanager.md) o [17. Pyroscope](documentacion/17-pyroscope.md) |
+| **Kind local (Recomendado)** | Docker (8 GiB RAM), Kind 0.33, `kubectl`, Helm, Python 3.9+ | [00. Preparar el entorno](./documentacion/00-preparacion-entorno.md) → `make install` |
+| **Kubernetes existente** | Clúster de laboratorio, `kubectl`, Helm y StorageClass dinámico | [01. Introducción y arquitectura](./documentacion/01-introduccion-y-arquitectura.md) |
+| **Servidor Linux (`systemd`)** | VM Ubuntu/Debian/RHEL (`amd64`/`arm64`) y `sudo` | [05. Prometheus en Linux](./prometheus-linux/README.md) |
+| **Docker local (sin K8s)** | Docker y `curl` | [12. Alertmanager](./documentacion/12-alertmanager.md) o [17. Pyroscope](./documentacion/17-pyroscope.md) |
 
 ### Arranque rápido en Kind (desde la raíz del repositorio)
 
@@ -43,11 +55,18 @@ kubectl config current-context   # Esperado: kind-labs-observabilidad
 kubectl get pods -A
 ```
 
-Para comprobar el estado en cualquier momento usa `make smoke`, para generar tráfico sintético usa `scripts/carga.sh normal` (o `errores`, `latencia`, `slo`) y al finalizar limpia el entorno con `make clean`.
+> [!TIP]
+> Usa `make smoke` para comprobar el estado del clúster en cualquier momento, `scripts/carga.sh normal` (o `errores`, `latencia`, `slo`) para generar tráfico sintético y `make clean` al finalizar.
 
 ---
 
-## Ruta de aprendizaje
+<a id="ruta-de-aprendizaje"></a>
+
+## 🧭 Ruta de aprendizaje
+
+<details open>
+<summary><img src="./assets/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🗺️ Diagrama visual de la ruta (Fases 0–3 + Proyectos A–C)</b></summary>
+<br>
 
 ```mermaid
 flowchart LR
@@ -81,59 +100,78 @@ flowchart LR
     L11 & L15 --> PA & PB & PC
 ```
 
+</details>
+
 ---
 
-## Catálogo
+<a id="catalogo"></a>
+
+## 📚 Catálogo de Laboratorios
 
 ### Fase 0 y 1 · Preparación y Fundamentos de Observabilidad
 
 | Lab | Vas a construir | Tecnologías clave | Entorno | Guía |
-| :---: | :--- | :--- | :--- | :--- |
-| **00** | Instalación y verificación de herramientas | `kind`, `kubectl`, `helm`, `make doctor` | Local | [Preparar entorno](documentacion/00-preparacion-entorno.md) |
-| **01** | Arquitectura Pull, CRDs y ciclo de métricas | `Prometheus Operator`, `Cilium eBPF` | Conceptual | [Introducción](documentacion/01-introduccion-y-arquitectura.md) |
-| **02** | Prometheus Operator y retención TSDB (80%) | `kube-prometheus-stack`, `PVC`, `TSDB` | Kubernetes | [Prometheus](documentacion/02-instalacion-prometheus.md) |
-| **03** | Dashboards como código con Sidecar GitOps | `Grafana`, `k8s-sidecar`, `UID 472` | Kubernetes | [Grafana](documentacion/03-instalacion-grafana.md) |
-| **04** | Exposición L7 sin Ingress heredado | `Gateway API`, `Cilium Envoy`, `HTTPRoute` | Kubernetes | [Gateway API](documentacion/04-exposicion-gateway-api.md) |
-| **05** | Prometheus y Node Exporter en servidor Linux | `systemd`, `promtool`, `/-/reload` | Linux VM | [Guía Linux](prometheus-linux/README.md) |
+| :---: | :--- | :--- | :---: | :---: |
+| **00** | Instalación y verificación de herramientas | `kind`, `kubectl`, `helm`, `make doctor` | Local | [Preparar entorno](./documentacion/00-preparacion-entorno.md) |
+| **01** | Arquitectura Pull, CRDs y ciclo de métricas | `Prometheus Operator`, `Cilium eBPF` | Conceptual | [Introducción](./documentacion/01-introduccion-y-arquitectura.md) |
+| **02** | Prometheus Operator y retención TSDB (80%) | `kube-prometheus-stack`, `PVC`, `TSDB` | Kubernetes | [Prometheus](./documentacion/02-instalacion-prometheus.md) |
+| **03** | Dashboards como código con Sidecar GitOps | `Grafana`, `k8s-sidecar`, `UID 472` | Kubernetes | [Grafana](./documentacion/03-instalacion-grafana.md) |
+| **04** | Exposición L7 sin Ingress heredado | `Gateway API`, `Cilium Envoy`, `HTTPRoute` | Kubernetes | [Gateway API](./documentacion/04-exposicion-gateway-api.md) |
+| **05** | Prometheus y Node Exporter en servidor Linux | `systemd`, `promtool`, `/-/reload` | Linux VM | [Guía Linux](./prometheus-linux/README.md) |
 
 ### Fase 2 · Las 3 Señales, eBPF en Kernel y SRE
 
 | Lab | Vas a construir | Tecnologías clave | Entorno | Guía |
-| :---: | :--- | :--- | :--- | :--- |
-| **06** | App `pagos-api` con métricas RED y alertas | `ServiceMonitor`, `PrometheusRule`, `RED` | Kubernetes | [Instrumentación](documentacion/06-instrumentacion-red-alertas.md) |
-| **07** | Centralización de logs y baja cardinalidad | `Grafana Loki`, `Grafana Alloy`, `LogQL` | Kubernetes | [Logs](documentacion/07-logs-loki-alloy.md) |
-| **08** | Trazas distribuidas y correlación en 1 clic | `OTel Collector`, `Grafana Tempo`, `trace_id` | Kubernetes | [Trazas](documentacion/08-trazas-otel-tempo.md) |
-| **09** | Flujos de red `DROPPED` y eventos de kernel | `Cilium Hubble`, `Tetragon`, `ReferenceGrant` | Kubernetes | [Hubble y Tetragon](documentacion/09-ebpf-hubble-tetragon.md) |
-| **10** | SLIs, SLO `99.9%`, Error Budget y Burn-Rate | `Multi-Window Burn-Rate`, `SRE` | Kubernetes | [SRE y SLOs](documentacion/10-sre-slos-burn-rate.md) |
+| :---: | :--- | :--- | :---: | :---: |
+| **06** | App `pagos-api` con métricas RED y alertas | `ServiceMonitor`, `PrometheusRule`, `RED` | Kubernetes | [Instrumentación](./documentacion/06-instrumentacion-red-alertas.md) |
+| **07** | Centralización de logs y baja cardinalidad | `Grafana Loki`, `Grafana Alloy`, `LogQL` | Kubernetes | [Logs](./documentacion/07-logs-loki-alloy.md) |
+| **08** | Trazas distribuidas y correlación en 1 clic | `OTel Collector`, `Grafana Tempo`, `trace_id` | Kubernetes | [Trazas](./documentacion/08-trazas-otel-tempo.md) |
+| **09** | Flujos de red `DROPPED` y eventos de kernel | `Cilium Hubble`, `Tetragon`, `ReferenceGrant` | Kubernetes | [Hubble y Tetragon](./documentacion/09-ebpf-hubble-tetragon.md) |
+| **10** | SLIs, SLO `99.9%`, Error Budget y Burn-Rate | `Multi-Window Burn-Rate`, `SRE` | Kubernetes | [SRE y SLOs](./documentacion/10-sre-slos-burn-rate.md) |
 
 ### Fase 3 · Seguridad, GitOps, Alta Disponibilidad, Profiling y FinOps
 
 | Lab | Vas a construir | Tecnologías clave | Entorno | Guía |
-| :---: | :--- | :--- | :--- | :--- |
-| **11** | HTTPS local con CA de laboratorio y TLS | `cert-manager`, `Gateway API TLS` | Kubernetes | [HTTPS](documentacion/11-https-cert-manager.md) |
-| **12** | Enrutamiento, agrupación e inhibición de alertas | `Alertmanager`, `webhook Python` | Docker / K8s | [Alertmanager](documentacion/12-alertmanager.md) |
-| **13** | Reconciliación declarativa GitOps | `Argo CD`, `Application` | Kubernetes | [Argo CD](documentacion/13-argocd.md) |
-| **14** | Retención histórica y HA de Prometheus | `Thanos Sidecar/Query`, `MinIO S3` | Kubernetes | [Thanos y MinIO](documentacion/14-thanos-minio.md) |
-| **15** | Instrumentación OTel en Python y Java | `OpenTelemetry SDK`, `FastAPI`, `Java` | Local / OTel | [OTel Python/Java](documentacion/15-otel-python-java.md) |
-| **16** | Diagnóstico guiado de incidentes (GameDay) | `Métricas + Logs + Trazas + Hubble` | Kubernetes | [GameDay](documentacion/16-gameday.md) |
-| **17** | Perfilado continuo de CPU y flamegraphs | `Grafana Pyroscope`, `pprof` | Docker / Local | [Pyroscope](documentacion/17-pyroscope.md) |
-| **18** | Estimación de costes por namespace (FinOps) | `OpenCost`, `ServiceMonitor` | Kubernetes | [OpenCost](documentacion/18-opencost.md) |
+| :---: | :--- | :--- | :---: | :---: |
+| **11** | HTTPS local con CA de laboratorio y TLS | `cert-manager`, `Gateway API TLS` | Kubernetes | [HTTPS](./documentacion/11-https-cert-manager.md) |
+| **12** | Enrutamiento, agrupación e inhibición de alertas | `Alertmanager`, `webhook Python` | Docker / K8s | [Alertmanager](./documentacion/12-alertmanager.md) |
+| **13** | Reconciliación declarativa GitOps | `Argo CD`, `Application` | Kubernetes | [Argo CD](./documentacion/13-argocd.md) |
+| **14** | Retención histórica y HA de Prometheus | `Thanos Sidecar/Query`, `MinIO S3` | Kubernetes | [Thanos y MinIO](./documentacion/14-thanos-minio.md) |
+| **15** | Instrumentación OTel en Python y Java | `OpenTelemetry SDK`, `FastAPI`, `Java` | Local / OTel | [OTel Python/Java](./documentacion/15-otel-python-java.md) |
+| **16** | Diagnóstico guiado de incidentes (GameDay) | `Métricas + Logs + Trazas + Hubble` | Kubernetes | [GameDay](./documentacion/16-gameday.md) |
+| **17** | Perfilado continuo de CPU y flamegraphs | `Grafana Pyroscope`, `pprof` | Docker / Local | [Pyroscope](./documentacion/17-pyroscope.md) |
+| **18** | Estimación de costes por namespace (FinOps) | `OpenCost`, `ServiceMonitor` | Kubernetes | [OpenCost](./documentacion/18-opencost.md) |
 
-> Consulta la [guía de compatibilidad y diagnóstico](documentacion/compatibilidad-y-diagnostico.md) para ver versiones exactas probadas, requisitos de memoria y soluciones a errores frecuentes.
+> [!IMPORTANT]
+> Consulta la [guía de compatibilidad y diagnóstico](./documentacion/compatibilidad-y-diagnostico.md) para ver versiones exactas probadas, requisitos de memoria y soluciones a errores frecuentes.
 
 ---
 
-## Proyectos integradores
+<a id="proyectos-integradores"></a>
+
+## 🎓 Proyectos integradores
 
 | Proyecto | Qué integra | Labs base | Guía |
-| :---: | :--- | :--- | :--- |
-| **A · Plataforma con TLS y GitOps** | `cert-manager` + `Gateway API HTTPS` + `Argo CD` | Labs 04, 11, 13 | [Abrir Proyecto A](documentacion/proyecto-integrador-a-plataforma-tls-gitops.md) |
-| **B · GameDay de observabilidad** | Resolución de pedido fallido en 10 min con 3 señales + Hubble | Labs 06–09, 16 | [Abrir Proyecto B](documentacion/16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) |
-| **C · Retención y alta disponibilidad** | Deduplicación de réplicas y lectura histórica en S3 | Labs 02, 14 | [Abrir Proyecto C](documentacion/proyecto-integrador-c-thanos-minio.md) |
+| :---: | :--- | :--- | :---: |
+| **A · Plataforma con TLS y GitOps** | `cert-manager` + `Gateway API HTTPS` + `Argo CD` | Labs 04, 11, 13 | [Abrir Proyecto A](./documentacion/proyecto-integrador-a-plataforma-tls-gitops.md) |
+| **B · GameDay de observabilidad** | Resolución de pedido fallido en 10 min con 3 señales + Hubble | Labs 06–09, 16 | [Abrir Proyecto B](./documentacion/16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) |
+| **C · Retención y alta disponibilidad** | Deduplicación de réplicas y lectura histórica en S3 | Labs 02, 14 | [Abrir Proyecto C](./documentacion/proyecto-integrador-c-thanos-minio.md) |
+
+<details>
+<summary><img src="./assets/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>✅ Checklist de Progreso del Estudiante (Labs 00–18 + Proyectos A–C)</b></summary>
+<br>
+
+- [ ] **Labs 00–05:** Preparar entorno Kind, entender arquitectura Pull, desplegar Prometheus, Grafana, Gateway API y Prometheus en Linux (`systemd`).
+- [ ] **Labs 06–10:** Instrumentar métricas RED, centralizar logs (Loki/Alloy), trazas (OTel/Tempo), observabilidad eBPF (Hubble/Tetragon) y SLOs con Burn-Rate.
+- [ ] **Labs 11–14:** Asegurar con TLS (`cert-manager`), enrutar alertas (`Alertmanager`), adoptar GitOps (`Argo CD`) y retención histórica (`Thanos + MinIO`).
+- [ ] **Labs 15–18:** Instrumentar apps Python/Java, ejecutar el GameDay, perfilado continuo (`Pyroscope`) y costes por namespace (`OpenCost`).
+- [ ] **Proyectos A, B y C:** Completar los tres escenarios integradores de plataforma, respuesta a incidentes y alta disponibilidad.
+
+</details>
 
 ---
 
-## Estructura del repositorio
+## 📁 Estructura del repositorio
 
 ```text
 labs-observabilidad/
@@ -146,15 +184,22 @@ labs-observabilidad/
 └── tests/               # Configuración Kind y pruebas unitarias PromQL
 ```
 
-## Mantenimiento y contribución
+## 🛠️ Mantenimiento y contribución
 
-- **Validación automática:** [GitHub Actions](.github/workflows/validacion.yml) ejecuta `make validate` (linters, esquemas `kubeconform`, `promtool`, `gitleaks` y pruebas unitarias).
+- **Validación automática:** [GitHub Actions](./.github/workflows/validacion.yml) ejecuta `make validate` (linters, esquemas `kubeconform`, `promtool`, `gitleaks` y pruebas unitarias).
 - **Diagnóstico local:** Ejecuta `make doctor` para comprobar qué herramientas tienes instaladas y `python3 scripts/validar.py -v` para validar manifiestos y contratos.
-- **Documentación del proyecto:** [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md).
+- **Documentación del proyecto:** [CONTRIBUTING.md](./CONTRIBUTING.md) · [CHANGELOG.md](./CHANGELOG.md) · [SECURITY.md](./SECURITY.md).
 
-## Licencia
+---
 
-Distribuido bajo la [licencia MIT](LICENSE).
+## 👨‍🏫 Autor y Comunidad
+
+Material diseñado y mantenido por **Edwin Bermúdez** — *Senior DevOps & SRE | Cloud Native Instructor*.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-edwin--bermudez--cuervo-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/edwin-bermudez-cuervo)
+[![YouTube](https://img.shields.io/badge/YouTube-@edwinbermudez91-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@edwinbermudez91)
+[![GitHub](https://img.shields.io/badge/GitHub-@edwinbermudez91-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/edwinbermudez91)
+[![Portafolio](https://img.shields.io/badge/Web-edwinbermudez91.github.io-0D9488?style=for-the-badge&logo=googlechrome&logoColor=white)](https://edwinbermudez91.github.io/)
 
 <details>
 <summary><img src="./assets/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🚀 Ecosistema de Repositorios Relacionados</b></summary>
@@ -167,3 +212,9 @@ Distribuido bajo la [licencia MIT](LICENSE).
 | [**🔄 `argocd`**](https://github.com/edwinbermudez91/argocd) | Guía de estudio y laboratorios paso a paso para la certificación **CNCF CAPA**. |
 
 </details>
+
+---
+
+## 📄 Licencia
+
+Distribuido bajo la [licencia MIT](./LICENSE).
