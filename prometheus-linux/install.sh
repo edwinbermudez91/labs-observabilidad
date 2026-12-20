@@ -121,8 +121,8 @@ mkdir -p "$PROM_CONFIG_DIR"
 mkdir -p "$PROM_DATA_DIR"
 
 log_info "Copiando consolas y bibliotecas web a $PROM_CONFIG_DIR..."
-cp -r "$PROM_DIR/consoles" "$PROM_CONFIG_DIR"
-cp -r "$PROM_DIR/console_libraries" "$PROM_CONFIG_DIR"
+cp -R "$PROM_DIR/consoles" "$PROM_CONFIG_DIR"
+cp -R "$PROM_DIR/console_libraries" "$PROM_CONFIG_DIR"
 
 # ------------------------------------------------------------------------------
 # 3. Crear archivo de configuración básico si no existe
