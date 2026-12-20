@@ -106,7 +106,7 @@ flowchart LR
 
 <a id="catalogo"></a>
 
-## 📚 Catálogo de Laboratorios
+## Catálogo
 
 ### Fase 0 y 1 · Preparación y Fundamentos de Observabilidad
 
