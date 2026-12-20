@@ -1,5 +1,7 @@
 <div align="center">
 
+![Portada de laboratorios de observabilidad con métricas, logs, trazas y proyectos integradores](assets/portada-observabilidad-etiquetas.png)
+
 # 🔭 Laboratorios de Observabilidad Cloud Native
 
 **Aprende observabilidad paso a paso.** Despliega una pila completa con Prometheus y Grafana, instrumenta aplicaciones, correlaciona métricas, logs, trazas y eventos de kernel eBPF, y diagnostica incidentes reales desde la alerta hasta la causa raíz.
