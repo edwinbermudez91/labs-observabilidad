@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="243" height="26" role="img" aria-label="PRÁCTICAS: 18 LABS + 3 PROYECTOS">
+  <defs>
+    <clipPath id="r"><rect width="243" height="26" rx="5" fill="#fff"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="81" height="26" fill="#0F172A"/>
+    <rect x="81" width="162" height="26" fill="#059669"/>
+  </g>
+  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="9.5" font-weight="700">
+    <text x="40.5" y="16.6">PRÁCTICAS</text>
+    <text x="162.0" y="16.6">18 LABS + 3 PROYECTOS</text>
+  </g>
+</svg>

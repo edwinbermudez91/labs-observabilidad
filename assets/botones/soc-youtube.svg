@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="26" role="img" aria-label="YOUTUBE @edwinbermudez91">
+  <rect width="162" height="26" rx="5" fill="#DC2626"/>
+  <g transform="translate(10,6)">
+    <rect x="0" y="1.5" width="16" height="11" rx="3" fill="#FFFFFF"/>
+    <polygon points="6.5,4.3 6.5,9.7 11.2,7" fill="#DC2626"/>
+  </g>
+  <text x="93" y="16.5" fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="9.2" font-weight="700">YOUTUBE · EDWIN</text>
+</svg>

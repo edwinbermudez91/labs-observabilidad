@@ -2,24 +2,41 @@
 
 ![Portada de laboratorios de observabilidad con métricas, logs, trazas y proyectos integradores](assets/portada-observabilidad-etiquetas.png)
 
-# 🔭 Laboratorios de Observabilidad Cloud Native
+<br><br>
 
-**Aprende observabilidad paso a paso.** Despliega una pila completa con Prometheus y Grafana, instrumenta aplicaciones, correlaciona métricas, logs, trazas y eventos de kernel eBPF, y diagnostica incidentes reales desde la alerta hasta la causa raíz.
-
+<!-- Fila 1: Badges Principales -->
 <p align="center">
   <a href="https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/validacion.yml"><img src="https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/validacion.yml/badge.svg" alt="Validación" /></a>
   <a href="https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/check-links.yml"><img src="https://github.com/edwinbermudez91/labs-observabilidad/actions/workflows/check-links.yml/badge.svg" alt="Validar Enlaces" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-2563eb.svg" alt="Licencia MIT" /></a>
-  <img src="https://img.shields.io/badge/Laboratorios-18_Pr%C3%A1cticas_%2B_3_Proyectos-059669.svg" alt="18 Prácticas + 3 Proyectos" />
-  <img src="https://img.shields.io/badge/Idioma-Espa%C3%B1ol-7c3aed.svg" alt="Español" />
+  <a href="#catalogo"><img src="./assets/botones/badge-obs.svg" height="24" alt="Observabilidad Prometheus y Grafana" /></a>
+  <a href="#catalogo"><img src="./assets/botones/badge-labs.svg" height="24" alt="18 Prácticas y 3 Proyectos" /></a>
+  <a href="./documentacion/00-preparacion-entorno.md"><img src="./assets/botones/badge-kind.svg" height="24" alt="Entorno Kind + Kubernetes" /></a>
+  <a href="./LICENSE"><img src="./assets/botones/badge-mit.svg" height="24" alt="Licencia MIT" /></a>
+</p>
+
+<!-- Fila 2: Redes Sociales y Portafolio de Edwin Bermúdez -->
+<p align="center">
+  <a href="https://edwinbermudez91.github.io/"><img src="./assets/botones/soc-web.svg" height="26" alt="Portafolio Web" /></a>
+  <a href="https://www.linkedin.com/in/edwin-bermudez-cuervo"><img src="./assets/botones/soc-linkedin.svg" height="26" alt="LinkedIn" /></a>
+  <a href="https://www.youtube.com/@edwinbermudez91"><img src="./assets/botones/soc-youtube.svg" height="26" alt="YouTube @edwinbermudez91" /></a>
+  <a href="https://www.instagram.com/ing.edwinbermudez/"><img src="./assets/botones/soc-instagram.svg" height="26" alt="Instagram @ing.edwinbermudez" /></a>
+  <a href="https://www.credly.com/users/edwin-harley-bermudez-cuervo/"><img src="./assets/botones/soc-credly.svg" height="26" alt="Credly" /></a>
+  <a href="https://github.com/edwinbermudez91"><img src="./assets/botones/soc-github.svg" height="26" alt="GitHub @edwinbermudez91" /></a>
 </p>
 
 <p align="center">
-  <a href="#empieza-aqui"><b>⚡ Empieza aquí</b></a> ·
-  <a href="#ruta-de-aprendizaje"><b>🧭 Ruta visual</b></a> ·
-  <a href="#catalogo"><b>📚 Catálogo</b></a> ·
-  <a href="#proyectos-integradores"><b>🎓 Proyectos integradores</b></a> ·
-  <a href="./documentacion/compatibilidad-y-diagnostico.md"><b>🩺 Compatibilidad</b></a>
+  <b>Aprende observabilidad paso a paso: Prometheus, Grafana, Loki, Tempo, OpenTelemetry, Cilium Hubble/Tetragon, Thanos, Pyroscope y OpenCost.</b><br>
+  Correlaciona métricas, logs, trazas y eventos de kernel eBPF en un clúster local con <b>Kind</b>.<br>
+  <sub>🔗 Complementa el workshop <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes"><b>Fundamentos-Kubernetes</b></a>.</sub>
+</p>
+
+<!-- Barra Limpia de Módulos del Curso -->
+<p align="center">
+  <a href="#empieza-aqui"><img src="./assets/botones/mod-fase01.svg" height="24" alt="Fase 0–1 Base" /></a>
+  <a href="#catalogo"><img src="./assets/botones/mod-fase2.svg" height="24" alt="Fase 2 Señales y SRE" /></a>
+  <a href="#catalogo"><img src="./assets/botones/mod-fase3.svg" height="24" alt="Fase 3 Avanzado" /></a>
+  <a href="#proyectos-integradores"><img src="./assets/botones/mod-proyectos.svg" height="24" alt="Proyectos A B C" /></a>
+  <a href="./documentacion/compatibilidad-y-diagnostico.md"><img src="./assets/botones/mod-compat.svg" height="24" alt="Compatibilidad" /></a>
 </p>
 
 </div>
