@@ -48,7 +48,9 @@
 
 <a id="empieza-aqui"></a>
 
-## ⚡ Empieza aquí
+<img src="./assets/titulos/sec-empieza.svg" width="100%" alt="Empieza aquí" />
+
+<br>
 
 Elige la ruta según tu entorno. Para el recorrido completo en Kubernetes, **Kind** crea un clúster aislado llamado `labs-observabilidad` sin tocar tu contexto global de `kubectl`.
 
@@ -81,7 +83,9 @@ kubectl get pods -A
 
 <a id="ruta-de-aprendizaje"></a>
 
-## 🧭 Ruta de aprendizaje
+<img src="./assets/titulos/sec-ruta.svg" width="100%" alt="Ruta de aprendizaje" />
+
+<br>
 
 <details open>
 <summary><img src="./assets/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🗺️ Diagrama visual de la ruta (Fases 0–3 + Proyectos A–C)</b></summary>
@@ -125,7 +129,13 @@ flowchart LR
 
 <a id="catalogo"></a>
 
+<a id="catalogo"></a>
+
+<img src="./assets/titulos/sec-catalogo.svg" width="100%" alt="Catálogo de Laboratorios" />
+
 ## Catálogo
+
+<br>
 
 ### Fase 0 y 1 · Preparación y Fundamentos de Observabilidad
 
@@ -168,7 +178,9 @@ flowchart LR
 
 <a id="proyectos-integradores"></a>
 
-## 🎓 Proyectos integradores
+<img src="./assets/titulos/sec-proyectos.svg" width="100%" alt="Proyectos integradores" />
+
+<br>
 
 | Proyecto | Qué integra | Labs base | Guía |
 | :---: | :--- | :--- | :---: |
@@ -190,7 +202,9 @@ flowchart LR
 
 ---
 
-## 📁 Estructura del repositorio
+<img src="./assets/titulos/sec-estructura.svg" width="100%" alt="Estructura del repositorio" />
+
+<br>
 
 ```text
 labs-observabilidad/
@@ -203,7 +217,9 @@ labs-observabilidad/
 └── tests/               # Configuración Kind y pruebas unitarias PromQL
 ```
 
-## 🛠️ Mantenimiento y contribución
+<img src="./assets/titulos/sec-mantenimiento.svg" width="100%" alt="Mantenimiento y contribución" />
+
+<br>
 
 - **Validación automática:** [GitHub Actions](./.github/workflows/validacion.yml) ejecuta `make validate` (linters, esquemas `kubeconform`, `promtool`, `gitleaks` y pruebas unitarias).
 - **Diagnóstico local:** Ejecuta `make doctor` para comprobar qué herramientas tienes instaladas y `python3 scripts/validar.py -v` para validar manifiestos y contratos.
@@ -211,7 +227,9 @@ labs-observabilidad/
 
 ---
 
-## 👨‍🏫 Autor y Comunidad
+<img src="./assets/titulos/sec-autor.svg" width="100%" alt="Autor y Comunidad" />
+
+<br>
 
 Material diseñado y mantenido por **Edwin Bermúdez** — *Senior DevOps & SRE | Cloud Native Instructor*.
 
@@ -234,6 +252,8 @@ Material diseñado y mantenido por **Edwin Bermúdez** — *Senior DevOps & SRE 
 
 ---
 
-## 📄 Licencia
+<img src="./assets/titulos/sec-licencia.svg" width="100%" alt="Licencia" />
+
+<br>
 
 Distribuido bajo la [licencia MIT](./LICENSE).

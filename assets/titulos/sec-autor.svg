@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="58" viewBox="0 0 840 58" role="img" aria-label="Autor y Comunidad">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="840" height="58" rx="8" fill="url(#bg)"/>
+  <rect x="0" y="0" width="7" height="58" rx="3.5" fill="#A855F7"/>
+  <rect x="7" y="55" width="820" height="2" fill="url(#line)"/>
+  <text x="24" y="21" fill="#D8B4FE" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="600" letter-spacing="1.2">COMUNIDAD</text>
+  <text x="24" y="43" fill="#F1F5F9" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" letter-spacing="0.2">Autor y Comunidad</text>
+</svg>
