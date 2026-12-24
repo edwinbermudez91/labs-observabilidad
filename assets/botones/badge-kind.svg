@@ -6,7 +6,7 @@
     <rect width="74" height="26" fill="#0F172A"/>
     <rect x="74" width="90" height="26" fill="#10B981"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="9.5" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="700">
     <text x="37" y="16.6">ENTORNO</text>
     <text x="119" y="16.6">KIND + K8S</text>
   </g>
