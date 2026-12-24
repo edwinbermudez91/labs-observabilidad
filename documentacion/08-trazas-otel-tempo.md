@@ -1,5 +1,7 @@
 # 08. Trazas Distribuidas con OpenTelemetry Collector y Grafana Tempo
 
+![08. Trazas Distribuidas con OpenTelemetry Collector y Grafana Tempo](../assets/titulos/guia-08-trazas-otel-tempo.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 07 · Logs Loki/Alloy](07-logs-loki-alloy.md) · [09 · eBPF Hubble/Tetragon ➡️](09-ebpf-hubble-tetragon.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

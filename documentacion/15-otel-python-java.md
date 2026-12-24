@@ -1,5 +1,7 @@
 # 15. Instrumentar Python y Java con OpenTelemetry
 
+![15. Instrumentar Python y Java con OpenTelemetry](../assets/titulos/guia-15-otel-python-java.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 14 · Thanos y MinIO](14-thanos-minio.md) · [16 · GameDay ➡️](16-gameday.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

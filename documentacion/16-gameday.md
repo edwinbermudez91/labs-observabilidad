@@ -1,5 +1,7 @@
 # 16. Observability GameDay
 
+![16. Observability GameDay](../assets/titulos/guia-16-gameday.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 15 · OTel Python/Java](15-otel-python-java.md) · [17 · Pyroscope ➡️](17-pyroscope.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

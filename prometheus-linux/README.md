@@ -1,5 +1,7 @@
 # Guía de Instalación y Arquitectura de Prometheus en Servidores Linux
 
+![Guía de Instalación y Arquitectura de Prometheus en Servidores Linux](../assets/titulos/guia-05-linux.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 04 · Gateway API](../documentacion/04-exposicion-gateway-api.md) · [06 · Métricas RED ➡️](../documentacion/06-instrumentacion-red-alertas.md) · [🩺 Diagnóstico](../documentacion/compatibilidad-y-diagnostico.md)
 

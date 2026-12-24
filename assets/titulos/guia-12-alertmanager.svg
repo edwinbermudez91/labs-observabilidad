@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="140" viewBox="0 0 840 140" role="img" aria-label="12. Alertmanager y entrega de notificaciones">
+  <defs><linearGradient id="bg"><stop stop-color="#101c33"/><stop offset="1" stop-color="#091222"/></linearGradient></defs>
+  <rect width="840" height="140" rx="15" fill="url(#bg)"/>
+  <rect x="22" y="22" width="60" height="60" rx="15" fill="#FDBA74"/>
+  <g transform="translate(35 35) scale(1.3)"><path d="M3 17h4l3-9 4 15 3-8h4M3 25h24" fill="none" stroke="#0b192e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <rect x="103" y="21" width="2" height="98" fill="#FDBA74" opacity=".4"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="700">
+      <text x="128" y="34" fill="#FDBA74" font-size="14" letter-spacing="1.6">LABORATORIO</text>
+      <text x="127" y="76" fill="#fff" font-size="32">12. Alertmanager y entrega de</text>
+      <text x="127" y="112" fill="#fff" font-size="32">notificaciones</text>
+  </g>
+</svg>

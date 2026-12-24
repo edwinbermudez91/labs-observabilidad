@@ -1,5 +1,7 @@
 # 14. Alta disponibilidad con Thanos y MinIO
 
+![14. Alta disponibilidad con Thanos y MinIO](../assets/titulos/guia-14-thanos-minio.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 13 · Argo CD](13-argocd.md) · [15 · OTel Python/Java ➡️](15-otel-python-java.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

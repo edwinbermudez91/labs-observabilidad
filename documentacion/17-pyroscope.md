@@ -1,5 +1,7 @@
 # 17. Profiling continuo con Grafana Pyroscope
 
+![17. Profiling continuo con Grafana Pyroscope](../assets/titulos/guia-17-pyroscope.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 16 · GameDay](16-gameday.md) · [18 · OpenCost ➡️](18-opencost.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

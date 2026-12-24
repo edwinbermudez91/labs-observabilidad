@@ -1,5 +1,7 @@
 # Preparar el entorno de laboratorio
 
+![Preparar el entorno de laboratorio](../assets/titulos/guia-00-preparacion-entorno.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [01 · Arquitectura ➡️](01-introduccion-y-arquitectura.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
