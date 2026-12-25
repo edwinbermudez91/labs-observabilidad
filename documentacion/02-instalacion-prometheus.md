@@ -3,7 +3,7 @@
 ![02. Instalación de Prometheus Operator y Mejores Prácticas](../assets/titulos/guia-02-instalacion-prometheus.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 01 · Arquitectura](01-introduccion-y-arquitectura.md) · [03 · Grafana ➡️](03-instalacion-grafana.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 01 · Arquitectura](01-introduccion-y-arquitectura.md) · [03 · Grafana ➡️](03-instalacion-grafana.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 Esta guía instala Prometheus Operator y kube-prometheus-stack con Helm en el clúster de laboratorio ya seleccionado. El objetivo es reconocer sus componentes y comprobar almacenamiento, pods y reglas.
 
@@ -189,6 +189,6 @@ Si solo completaste esta práctica en un clúster de laboratorio y vas a retirar
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 01 · Arquitectura](01-introduccion-y-arquitectura.md) · [03 · Grafana ➡️](03-instalacion-grafana.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 01 · Arquitectura](01-introduccion-y-arquitectura.md) · [03 · Grafana ➡️](03-instalacion-grafana.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

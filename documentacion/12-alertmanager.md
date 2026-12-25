@@ -3,7 +3,7 @@
 ![12. Alertmanager y entrega de notificaciones](../assets/titulos/guia-12-alertmanager.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 11 · HTTPS TLS](11-https-cert-manager.md) · [13 · Argo CD ➡️](13-argocd.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 11 · HTTPS TLS](11-https-cert-manager.md) · [13 · Argo CD ➡️](13-argocd.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 **Objetivo** — Enviar alertas de distintas severidades y comprobar el filtrado del receptor.
 
@@ -61,6 +61,6 @@ docker network rm lab12
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 11 · HTTPS TLS](11-https-cert-manager.md) · [13 · Argo CD ➡️](13-argocd.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 11 · HTTPS TLS](11-https-cert-manager.md) · [13 · Argo CD ➡️](13-argocd.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

@@ -1,7 +1,9 @@
 """Validación ligera de estructura y enlaces relativos de la documentación."""
 import re
 import sys
+from html import unescape
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "documentacion"
@@ -17,6 +19,24 @@ LABS = [DOCS / f"{n:02d}-{slug}.md" for n, slug in [
 ]]
 
 
+def anclas_markdown(contenido):
+    """Recoge IDs explícitos y fragmentos de encabezados al estilo GitHub."""
+    contenido = re.sub(r"(?ms)^\s*```.*?^\s*```[^\n]*", "", contenido)
+    anclas = set(re.findall(r"""\bid=["']([^"']+)["']""", contenido))
+    repetidos = {}
+    for linea in contenido.splitlines():
+        match = re.match(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$", linea)
+        if not match:
+            continue
+        titulo = re.sub(r"<[^>]+>", "", match.group(1))
+        titulo = unescape(re.sub(r"`([^\x60]*)`", r"\1", titulo)).lower()
+        base = re.sub(r"[^\w\- ]", "", titulo, flags=re.UNICODE).replace(" ", "-")
+        numero = repetidos.get(base, 0)
+        repetidos[base] = numero + 1
+        anclas.add(f"{base}-{numero}" if numero else base)
+    return anclas
+
+
 def enlaces():
     fallos = []
     archivos = [ROOT / "README.md", ROOT / "prometheus-linux/README.md",
@@ -27,19 +47,16 @@ def enlaces():
     for archivo in archivos:
         texto = archivo.read_text(encoding="utf-8")
         for destino in re.findall(r"\]\(([^)]+)\)", texto):
-            if destino.startswith(("http://", "https://", "mailto:", "#")) or destino in {"ruta", "URL"}:
+            if destino.startswith(("http://", "https://", "mailto:")) or destino in {"ruta", "URL"}:
                 continue
-            ruta, _, ancla = destino.partition("#")
+            partes = urlsplit(destino)
+            ruta, ancla = unquote(partes.path), unquote(partes.fragment)
             objetivo = (archivo.parent / ruta).resolve() if ruta else archivo
             if not objetivo.exists():
                 fallos.append(f"{archivo.relative_to(ROOT)}: destino inexistente {destino}")
             elif ancla and objetivo.is_file():
                 contenido = objetivo.read_text(encoding="utf-8")
-                encabezados = [linea.lstrip("#").strip().lower() for linea in contenido.splitlines()
-                               if linea.startswith("#")]
-                anclas = [re.sub(r"[^a-z0-9 -]", "", encabezado.lower())
-                          .strip().replace(" ", "-") for encabezado in encabezados]
-                if ancla not in anclas:
+                if ancla not in anclas_markdown(contenido):
                     fallos.append(f"{archivo.relative_to(ROOT)}: ancla no encontrada {destino}")
     return fallos
 

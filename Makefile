@@ -11,6 +11,7 @@ docs-lint:
 
 docs-links:
 	python3 scripts/docs.py links
+	python3 -m unittest discover -s tests -p 'test_navegacion.py'
 
 lint:
 	shellcheck scripts/*.sh prometheus-linux/install.sh laboratorios/*/*.sh

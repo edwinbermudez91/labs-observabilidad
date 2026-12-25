@@ -2,6 +2,8 @@
 
 ![Compatibilidad y diagnóstico](../assets/titulos/guia-compatibilidad-y-diagnostico.svg)
 
+> 🧭 [🏠 Catálogo de laboratorios](../README.md#catalogo) · [Preparar el entorno](00-preparacion-entorno.md) · [Proyectos integradores](../README.md#proyectos-integradores)
+
 La columna de recursos indica una reserva recomendada para el entorno de práctica. Los recursos de los labs acumulativos se comparten. Kind se probó con 8 GB asignados a Docker.
 
 ## Alcance de las rutas de ejecución

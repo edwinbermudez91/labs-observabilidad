@@ -3,7 +3,7 @@
 ![09. Observabilidad Profunda en el Kernel con eBPF: Cilium Hubble y Tetragon](../assets/titulos/guia-09-ebpf-hubble-tetragon.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 08 · Trazas OTel/Tempo](08-trazas-otel-tempo.md) · [10 · SLOs SRE ➡️](10-sre-slos-burn-rate.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 08 · Trazas OTel/Tempo](08-trazas-otel-tempo.md) · [10 · SLOs SRE ➡️](10-sre-slos-burn-rate.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 A diferencia de los sidecars tradicionales (que consumen memoria en cada Pod y pueden ser evadidos), **eBPF** observa lo que ocurre directamente dentro del **Kernel de Linux** sin modificar tus aplicaciones. En este laboratorio combinarás los dos ojos de Cilium: **Hubble** (visibilidad de red L3/L4/L7) y **Tetragon** (seguridad y ejecución en tiempo real).
 
@@ -132,6 +132,6 @@ En la pila acumulativa conserva Cilium y Hubble para los labs siguientes. Elimin
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 08 · Trazas OTel/Tempo](08-trazas-otel-tempo.md) · [10 · SLOs SRE ➡️](10-sre-slos-burn-rate.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 08 · Trazas OTel/Tempo](08-trazas-otel-tempo.md) · [10 · SLOs SRE ➡️](10-sre-slos-burn-rate.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

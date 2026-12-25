@@ -3,7 +3,7 @@
 ![Guía de Instalación y Arquitectura de Prometheus en Servidores Linux](../assets/titulos/guia-05-linux.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 04 · Gateway API](../documentacion/04-exposicion-gateway-api.md) · [06 · Métricas RED ➡️](../documentacion/06-instrumentacion-red-alertas.md) · [🩺 Diagnóstico](../documentacion/compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 04 · Gateway API](../documentacion/04-exposicion-gateway-api.md) · [06 · Métricas RED ➡️](../documentacion/06-instrumentacion-red-alertas.md) · [🩺 Diagnóstico](../documentacion/compatibilidad-y-diagnostico.md)
 
 Este directorio contiene los recursos y scripts necesarios para desplegar **Prometheus** y **Node Exporter** en un entorno de servidor Linux (VM o Bare-Metal) de forma automatizada para el laboratorio.
 
@@ -185,6 +185,6 @@ Para completar tu pila de observabilidad, puedes agregar este servidor de Promet
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 04 · Gateway API](../documentacion/04-exposicion-gateway-api.md) · [06 · Métricas RED ➡️](../documentacion/06-instrumentacion-red-alertas.md) · [🩺 Diagnóstico](../documentacion/compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 04 · Gateway API](../documentacion/04-exposicion-gateway-api.md) · [06 · Métricas RED ➡️](../documentacion/06-instrumentacion-red-alertas.md) · [🩺 Diagnóstico](../documentacion/compatibilidad-y-diagnostico.md)
 
 </div>

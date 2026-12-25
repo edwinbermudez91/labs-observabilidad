@@ -3,7 +3,7 @@
 ![Proyecto integrador C · Alta disponibilidad e historial con Thanos](../assets/titulos/guia-proyecto-integrador-c-thanos-minio.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ Proyecto A · TLS + GitOps](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ Proyecto B · GameDay](16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) · [Proyecto A · TLS + GitOps](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 **Resultado** — Consultar dos réplicas Prometheus con deduplicación y leer al menos un bloque histórico almacenado en MinIO.
 
@@ -91,6 +91,6 @@ Cierra el port-forward, elimina Query y Store Gateway, y restaura el chart Prome
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ Proyecto A · TLS + GitOps](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ Proyecto B · GameDay](16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) · [Proyecto A · TLS + GitOps](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

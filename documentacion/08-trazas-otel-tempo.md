@@ -3,7 +3,7 @@
 ![08. Trazas Distribuidas con OpenTelemetry Collector y Grafana Tempo](../assets/titulos/guia-08-trazas-otel-tempo.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 07 · Logs Loki/Alloy](07-logs-loki-alloy.md) · [09 · eBPF Hubble/Tetragon ➡️](09-ebpf-hubble-tetragon.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 07 · Logs Loki/Alloy](07-logs-loki-alloy.md) · [09 · eBPF Hubble/Tetragon ➡️](09-ebpf-hubble-tetragon.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 Cuando una compra tarda 3 segundos o falla en una arquitectura de microservicios, ¿la culpa es del `frontend`, de `pagos-api` o de `postgres`? Las **trazas distribuidas** reconstruyen la cascada exacta (*waterfall*) de cada petición a través de todos los servicios usando un único identificador compartido: **`trace_id`**.
 
@@ -122,6 +122,6 @@ En Kind conserva Tempo y Collector para los labs avanzados y la prueba smoke. En
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 07 · Logs Loki/Alloy](07-logs-loki-alloy.md) · [09 · eBPF Hubble/Tetragon ➡️](09-ebpf-hubble-tetragon.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 07 · Logs Loki/Alloy](07-logs-loki-alloy.md) · [09 · eBPF Hubble/Tetragon ➡️](09-ebpf-hubble-tetragon.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

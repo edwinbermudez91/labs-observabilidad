@@ -3,7 +3,7 @@
 ![Proyecto integrador A · Plataforma TLS con GitOps](../assets/titulos/guia-proyecto-integrador-a-plataforma-tls-gitops.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 18 · OpenCost](18-opencost.md) · [Proyecto C · Thanos HA ➡️](proyecto-integrador-c-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 18 · OpenCost](18-opencost.md) · [Proyecto B · GameDay ➡️](16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) · [Proyecto C · Thanos HA](proyecto-integrador-c-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 **Resultado** — Una aplicación se despliega desde Git con Argo CD y Grafana se sirve por HTTPS a través de Gateway API y un certificado de laboratorio.
 
@@ -96,6 +96,6 @@ Revierte la edición de réplicas en Git. Espera la reconciliación. Elimina la 
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 18 · OpenCost](18-opencost.md) · [Proyecto C · Thanos HA ➡️](proyecto-integrador-c-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 18 · OpenCost](18-opencost.md) · [Proyecto B · GameDay ➡️](16-gameday.md#gameday-integrado-pedido-fallido-en-checkout) · [Proyecto C · Thanos HA](proyecto-integrador-c-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

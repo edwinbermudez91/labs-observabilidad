@@ -3,7 +3,7 @@
 ![03. Instalación, Aprovisionamiento y Tableros en Grafana](../assets/titulos/guia-03-instalacion-grafana.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 02 · Prometheus](02-instalacion-prometheus.md) · [04 · Gateway API ➡️](04-exposicion-gateway-api.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 02 · Prometheus](02-instalacion-prometheus.md) · [04 · Gateway API ➡️](04-exposicion-gateway-api.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 Esta guía se centra en **Grafana**, la capa de visualización interactiva y análisis de datos de nuestra pila de observabilidad. Explicaremos cómo funciona el aprovisionamiento automático "como código" (GitOps), la estructura del servidor y las directrices de seguridad para producción.
 
@@ -176,6 +176,6 @@ Elimina solo el ConfigMap creado para tu dashboard. Mantén los manifiestos base
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 02 · Prometheus](02-instalacion-prometheus.md) · [04 · Gateway API ➡️](04-exposicion-gateway-api.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 02 · Prometheus](02-instalacion-prometheus.md) · [04 · Gateway API ➡️](04-exposicion-gateway-api.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>
