@@ -22,6 +22,13 @@ flowchart LR
     D["pagos-api · verificador"] -->|"SNI grafana.labs.iximiuz"| C
     C -->|"HTTPRoute"| E["Service de Grafana"]
     E -->|"HTTP 200 · salud OK"| D
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#a855f7,stroke-width:3px
+    linkStyle 4 stroke:#06b6d4,stroke-width:3px
 ```
 
 ## Paso 1 · Instalar el emisor y configurar HTTPS

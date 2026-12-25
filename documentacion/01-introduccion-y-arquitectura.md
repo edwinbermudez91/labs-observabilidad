@@ -53,6 +53,13 @@ flowchart LR
     PM --> OP
     PR --> OP
     OP -->|"Genera y recarga config en caliente"| STS
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#a855f7,stroke-width:3px
+    linkStyle 4 stroke:#06b6d4,stroke-width:3px
 ```
 
 ### A. El Recurso `Prometheus`
@@ -114,6 +121,14 @@ flowchart LR
     AM -->|"4️⃣ Agrupa y notifica"| CHAT
     GRAF -->|"5️⃣ Consulta PromQL"| PROM
     SRE -->|"6️⃣ Abre Dashboard vía Gateway API"| GRAF
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#a855f7,stroke-width:3px
+    linkStyle 4 stroke:#06b6d4,stroke-width:3px
+    linkStyle 5 stroke:#f97316,stroke-width:3px
 ```
 
 Sigue las flechas en orden. Prometheus inicia el scrape. El exporter expone métricas. Prometheus evalúa las reglas y envía alertas a Alertmanager. Grafana consulta las series y las presenta al operador.

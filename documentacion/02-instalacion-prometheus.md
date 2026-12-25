@@ -24,6 +24,15 @@ flowchart LR
     C -->|"consulta targets"| F["Exporters y Services"]
     C -->|"reglas"| D
     G["Grafana"] -->|"PromQL"| C
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#a855f7,stroke-width:3px
+    linkStyle 4 stroke:#06b6d4,stroke-width:3px
+    linkStyle 5 stroke:#f97316,stroke-width:3px
+    linkStyle 6 stroke:#ef4444,stroke-width:3px
 ```
 
 ## 1. Requisitos previos
@@ -120,6 +129,11 @@ flowchart LR
     IN["📥 Scrape cada 30s"] --> HEAD["⚡ Head Block en RAM (2 horas) + WAL"]:::mem
     HEAD -->|"Compactación automática"| PVC[("💾 PVC Persistente: 20Gi")]:::disk
     PVC --> GUARD["🛡️ Límite TSDB: 16GB (80%) o 31 días"]:::guard
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
 ```
 
 Cuando modifiques los parámetros del TSDB de Prometheus en el archivo `values.yaml`, ten en cuenta las siguientes mejores prácticas:

@@ -22,6 +22,15 @@ flowchart LR
     D --> E["Thanos Store Gateway"]
     E --> C
     C --> F["PromQL · deduplicación"]
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#a855f7,stroke-width:3px
+    linkStyle 4 stroke:#06b6d4,stroke-width:3px
+    linkStyle 5 stroke:#f97316,stroke-width:3px
+    linkStyle 6 stroke:#ef4444,stroke-width:3px
 ```
 
 ## Paso 1 · Iniciar MinIO y preparar Prometheus

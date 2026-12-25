@@ -21,6 +21,12 @@ flowchart LR
     B["Alerta warning · PruebaWarning"] --> C
     C -->|"ruta critical"| D["Receptor local"]
     C -.->|"warning silenciado"| E["Sin notificación"]
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#a855f7,stroke-width:3px
 ```
 
 Configuración: [alertmanager.yml](../laboratorios/12-alertmanager/alertmanager.yml). Receptor: [receptor.py](../laboratorios/12-alertmanager/receptor.py).
