@@ -3,7 +3,7 @@
 ![11. HTTPS con cert-manager y Gateway API](../assets/titulos/guia-11-https-cert-manager.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 10 · SLOs SRE](10-sre-slos-burn-rate.md) · [12 · Alertmanager ➡️](12-alertmanager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 10 · SLOs SRE](10-sre-slos-burn-rate.md) · [12 · Alertmanager ➡️](12-alertmanager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 **Objetivo** — Obtener un certificado de una CA de laboratorio y comprobar que Grafana responde por HTTPS a través de Gateway API.
 
@@ -62,6 +62,6 @@ Quita el listener `lab11-https` del Gateway, elimina los recursos de Certificate
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 10 · SLOs SRE](10-sre-slos-burn-rate.md) · [12 · Alertmanager ➡️](12-alertmanager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 10 · SLOs SRE](10-sre-slos-burn-rate.md) · [12 · Alertmanager ➡️](12-alertmanager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

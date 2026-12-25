@@ -3,7 +3,7 @@
 ![14. Alta disponibilidad con Thanos y MinIO](../assets/titulos/guia-14-thanos-minio.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 13 · Argo CD](13-argocd.md) · [15 · OTel Python/Java ➡️](15-otel-python-java.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 13 · Argo CD](13-argocd.md) · [15 · OTel Python/Java ➡️](15-otel-python-java.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 **Objetivo** — Consultar dos réplicas de Prometheus, deduplicar sus métricas y leer bloques históricos desde almacenamiento de objetos.
 
@@ -77,6 +77,6 @@ Elimina Query, Store Gateway y las políticas del laboratorio. Restaura réplica
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 13 · Argo CD](13-argocd.md) · [15 · OTel Python/Java ➡️](15-otel-python-java.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 13 · Argo CD](13-argocd.md) · [15 · OTel Python/Java ➡️](15-otel-python-java.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

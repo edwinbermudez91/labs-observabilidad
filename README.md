@@ -146,8 +146,6 @@ flowchart LR
 
 <a id="catalogo"></a>
 
-<a id="catalogo"></a>
-
 <img src="./assets/titulos/sec-catalogo.svg" width="100%" alt="Catálogo de Laboratorios" />
 
 ## Catálogo

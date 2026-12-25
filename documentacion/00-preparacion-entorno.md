@@ -3,7 +3,7 @@
 ![Preparar el entorno de laboratorio](../assets/titulos/guia-00-preparacion-entorno.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [01 · Arquitectura ➡️](01-introduccion-y-arquitectura.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [01 · Arquitectura ➡️](01-introduccion-y-arquitectura.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 **Objetivo** — Elegir una ruta, verificar herramientas y asegurarse de que los comandos se ejecutan en el entorno previsto.
 
@@ -56,6 +56,6 @@ Empieza por [01 · Introducción y arquitectura](01-introduccion-y-arquitectura.
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [01 · Arquitectura ➡️](01-introduccion-y-arquitectura.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [01 · Arquitectura ➡️](01-introduccion-y-arquitectura.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

@@ -3,7 +3,7 @@
 ![04. Exposición de Servicios mediante Gateway API y Cilium](../assets/titulos/guia-04-exposicion-gateway-api.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 03 · Grafana](03-instalacion-grafana.md) · [05 · Prometheus Linux ➡️](../prometheus-linux/README.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 03 · Grafana](03-instalacion-grafana.md) · [05 · Prometheus Linux ➡️](../prometheus-linux/README.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 ## Antes de empezar
 
@@ -146,6 +146,6 @@ Una vez que Cilium tiene activada la compatibilidad, gestionará de forma transp
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 03 · Grafana](03-instalacion-grafana.md) · [05 · Prometheus Linux ➡️](../prometheus-linux/README.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 03 · Grafana](03-instalacion-grafana.md) · [05 · Prometheus Linux ➡️](../prometheus-linux/README.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

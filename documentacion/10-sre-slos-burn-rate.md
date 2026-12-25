@@ -3,7 +3,7 @@
 ![10. Ingeniería SRE: SLIs, SLOs, Error Budgets y Alertas *Burn-Rate*](../assets/titulos/guia-10-sre-slos-burn-rate.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 09 · eBPF Hubble/Tetragon](09-ebpf-hubble-tetragon.md) · [11 · HTTPS TLS ➡️](11-https-cert-manager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 09 · eBPF Hubble/Tetragon](09-ebpf-hubble-tetragon.md) · [11 · HTTPS TLS ➡️](11-https-cert-manager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 Despertar a un ingeniero a las 3:00 a.m. porque "la CPU subió al 85% durante 1 minuto" causa **fatiga de alertas** si los usuarios siguen comprando sin problemas. En la ingeniería **SRE (Site Reliability Engineering)** solo alertamos cuando **el presupuesto mensual de errores del usuario se está quemando peligrosamente rápido**.
 
@@ -103,6 +103,6 @@ Detén la generación de carga si sigue activa. En Kind conserva las reglas y da
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 09 · eBPF Hubble/Tetragon](09-ebpf-hubble-tetragon.md) · [11 · HTTPS TLS ➡️](11-https-cert-manager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 09 · eBPF Hubble/Tetragon](09-ebpf-hubble-tetragon.md) · [11 · HTTPS TLS ➡️](11-https-cert-manager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

@@ -3,7 +3,7 @@
 ![07. Centralización de Logs con Grafana Loki y Grafana Alloy](../assets/titulos/guia-07-logs-loki-alloy.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 06 · Métricas RED](06-instrumentacion-red-alertas.md) · [08 · Trazas OTel/Tempo ➡️](08-trazas-otel-tempo.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 06 · Métricas RED](06-instrumentacion-red-alertas.md) · [08 · Trazas OTel/Tempo ➡️](08-trazas-otel-tempo.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 Las métricas (**Prometheus**) te dicen **qué** se rompió y **cuándo** (`5xx > 5%`), pero los logs (**Loki**) te dicen **por qué** (`db_connection_timeout`). En este laboratorio desplegarás **Grafana Loki** junto con **Grafana Alloy** (el recolector moderno que reemplaza a Promtail) y lo conectarás a Grafana como código.
 
@@ -115,6 +115,6 @@ sum by (pod) (count_over_time({namespace="demo-app", app="pagos-api"} | json | l
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 06 · Métricas RED](06-instrumentacion-red-alertas.md) · [08 · Trazas OTel/Tempo ➡️](08-trazas-otel-tempo.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 06 · Métricas RED](06-instrumentacion-red-alertas.md) · [08 · Trazas OTel/Tempo ➡️](08-trazas-otel-tempo.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>

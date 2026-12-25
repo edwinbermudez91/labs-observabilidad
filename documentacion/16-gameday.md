@@ -3,7 +3,7 @@
 ![16. Observability GameDay](../assets/titulos/guia-16-gameday.svg)
 
 <!-- NAV:TOP -->
-> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 15 · OTel Python/Java](15-otel-python-java.md) · [17 · Pyroscope ➡️](17-pyroscope.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+> 🧭 **Navegación:** [🏠 Catálogo](../README.md#catalogo) · [⬅️ 15 · OTel Python/Java](15-otel-python-java.md) · [17 · Pyroscope ➡️](17-pyroscope.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 **Objetivo** — Diagnosticar tres incidentes con señales distintas, explicar su causa y demostrar recuperación.
 
@@ -38,6 +38,8 @@ Registra hora de inicio, señal, hipótesis, evidencia, causa y prueba de recupe
 ## Escenarios
 
 ### GameDay integrado: pedido fallido en checkout
+
+[⬅️ Proyecto A · TLS + GitOps](proyecto-integrador-a-plataforma-tls-gitops.md) · [Proyectos integradores](../README.md#proyectos-integradores) · [Proyecto C · Thanos HA ➡️](proyecto-integrador-c-thanos-minio.md)
 
 **Objetivo** — En diez minutos, conectar una alerta de errores con el log de la solicitud y su traza. Una persona facilita y conserva la causa. La persona estudiante no lee la secuencia de pistas hasta solicitarlas.
 
@@ -116,6 +118,6 @@ Ejecuta la recuperación del escenario activo y comprueba que la política tempo
 
 <div align="center">
 
-[🏠 Catálogo](../README.md#catlogo) · [⬅️ 15 · OTel Python/Java](15-otel-python-java.md) · [17 · Pyroscope ➡️](17-pyroscope.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
+[🏠 Catálogo](../README.md#catalogo) · [⬅️ 15 · OTel Python/Java](15-otel-python-java.md) · [17 · Pyroscope ➡️](17-pyroscope.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
 </div>
