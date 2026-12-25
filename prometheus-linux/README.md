@@ -54,6 +54,17 @@ flowchart LR
     GRAF -->|"5️⃣ Consulta PromQL"| API
     API -->|"6️⃣ Dispara Alerta"| AM
     AM -->|"Notifica"| NOTIF
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#a855f7,stroke-width:3px
+    linkStyle 4 stroke:#06b6d4,stroke-width:3px
+    linkStyle 5 stroke:#f97316,stroke-width:3px
+    linkStyle 6 stroke:#ef4444,stroke-width:3px
+    linkStyle 7 stroke:#ec4899,stroke-width:3px
+    linkStyle 8 stroke:#22c55e,stroke-width:3px
 ```
 
 ### Componentes Core del Sistema

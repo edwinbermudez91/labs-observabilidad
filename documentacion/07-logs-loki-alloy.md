@@ -34,6 +34,12 @@ flowchart LR
     ALLOY -->|"HTTP Push /loki/api/v1/push"| LOKI
     DS -.->|"Registra Datasource Loki"| GRAF
     GRAF -->|"Consulta LogQL (:3100)"| LOKI
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#a855f7,stroke-width:3px
 ```
 
 ---

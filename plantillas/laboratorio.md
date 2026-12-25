@@ -17,6 +17,10 @@
 flowchart LR
     A["Paso 1 · Origen"] -->|"Acción"| B["Paso 2 · Componente"]
     B -->|"Resultado"| C["Paso 3 · Verificación"]
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
 ```
 
 Numera los nodos según el orden de los pasos. Etiqueta las flechas con la acción. Explica qué recorre el diagrama y señala cualquier componente simulado. Incluye texto alternativo en la explicación para que el flujo también se entienda sin color o lector Mermaid.

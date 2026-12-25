@@ -20,6 +20,11 @@ flowchart LR
     A["Proceso Python · lab17.py"] -->|"SDK Pyroscope · perfiles CPU"| B["Servidor local · :14040"]
     C["Estudiante"] -->|"Explora funciones calientes"| B
     A -.->|"Repetir con pausas"| D["Segundo intervalo comparable"]
+
+    %% Flechas con colores de alto contraste
+    linkStyle 0 stroke:#22c55e,stroke-width:3px
+    linkStyle 1 stroke:#3b82f6,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
 ```
 
 ## Paso 1 · Iniciar el servidor
