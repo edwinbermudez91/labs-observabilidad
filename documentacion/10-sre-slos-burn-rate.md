@@ -1,5 +1,7 @@
 # 10. Ingeniería SRE: `SLIs`, `SLOs`, `Error Budgets` y Alertas *Burn-Rate*
 
+![10. Ingeniería SRE: SLIs, SLOs, Error Budgets y Alertas *Burn-Rate*](../assets/titulos/guia-10-sre-slos-burn-rate.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 09 · eBPF Hubble/Tetragon](09-ebpf-hubble-tetragon.md) · [11 · HTTPS TLS ➡️](11-https-cert-manager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

@@ -1,5 +1,7 @@
 # 13. GitOps con Argo CD
 
+![13. GitOps con Argo CD](../assets/titulos/guia-13-argocd.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 12 · Alertmanager](12-alertmanager.md) · [14 · Thanos y MinIO ➡️](14-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

@@ -1,5 +1,7 @@
 # 12. Alertmanager y entrega de notificaciones
 
+![12. Alertmanager y entrega de notificaciones](../assets/titulos/guia-12-alertmanager.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 11 · HTTPS TLS](11-https-cert-manager.md) · [13 · Argo CD ➡️](13-argocd.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

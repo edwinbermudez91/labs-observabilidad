@@ -1,5 +1,7 @@
 # 09. Observabilidad Profunda en el Kernel con eBPF: Cilium Hubble y Tetragon
 
+![09. Observabilidad Profunda en el Kernel con eBPF: Cilium Hubble y Tetragon](../assets/titulos/guia-09-ebpf-hubble-tetragon.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 08 · Trazas OTel/Tempo](08-trazas-otel-tempo.md) · [10 · SLOs SRE ➡️](10-sre-slos-burn-rate.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

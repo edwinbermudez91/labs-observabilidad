@@ -1,5 +1,7 @@
 # 02. Instalación de Prometheus Operator y Mejores Prácticas
 
+![02. Instalación de Prometheus Operator y Mejores Prácticas](../assets/titulos/guia-02-instalacion-prometheus.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 01 · Arquitectura](01-introduccion-y-arquitectura.md) · [03 · Grafana ➡️](03-instalacion-grafana.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

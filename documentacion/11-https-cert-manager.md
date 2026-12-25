@@ -1,5 +1,7 @@
 # 11. HTTPS con cert-manager y Gateway API
 
+![11. HTTPS con cert-manager y Gateway API](../assets/titulos/guia-11-https-cert-manager.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 10 · SLOs SRE](10-sre-slos-burn-rate.md) · [12 · Alertmanager ➡️](12-alertmanager.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

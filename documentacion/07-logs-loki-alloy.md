@@ -1,5 +1,7 @@
 # 07. Centralización de Logs con Grafana Loki y Grafana Alloy
 
+![07. Centralización de Logs con Grafana Loki y Grafana Alloy](../assets/titulos/guia-07-logs-loki-alloy.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 06 · Métricas RED](06-instrumentacion-red-alertas.md) · [08 · Trazas OTel/Tempo ➡️](08-trazas-otel-tempo.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

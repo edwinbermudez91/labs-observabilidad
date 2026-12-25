@@ -1,5 +1,7 @@
 # 01. Introducción y Arquitectura de Componentes de Observabilidad
 
+![01. Introducción y Arquitectura de Componentes de Observabilidad](../assets/titulos/guia-01-introduccion-y-arquitectura.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 00 · Entorno](00-preparacion-entorno.md) · [02 · Prometheus ➡️](02-instalacion-prometheus.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

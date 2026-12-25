@@ -1,5 +1,7 @@
 # 06. Instrumentación de Aplicaciones: Método RED, `ServiceMonitor` y Alertas
 
+![06. Instrumentación de Aplicaciones: Método RED, ServiceMonitor y Alertas](../assets/titulos/guia-06-instrumentacion-red-alertas.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 05 · Prometheus Linux](../prometheus-linux/README.md) · [07 · Logs Loki/Alloy ➡️](07-logs-loki-alloy.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

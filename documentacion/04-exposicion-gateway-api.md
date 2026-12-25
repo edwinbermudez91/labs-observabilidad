@@ -1,5 +1,7 @@
 # 04. Exposición de Servicios mediante Gateway API y Cilium
 
+![04. Exposición de Servicios mediante Gateway API y Cilium](../assets/titulos/guia-04-exposicion-gateway-api.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 03 · Grafana](03-instalacion-grafana.md) · [05 · Prometheus Linux ➡️](../prometheus-linux/README.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

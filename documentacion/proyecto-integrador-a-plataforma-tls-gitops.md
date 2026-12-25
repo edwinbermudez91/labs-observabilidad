@@ -1,5 +1,7 @@
 # Proyecto integrador A · Plataforma TLS con GitOps
 
+![Proyecto integrador A · Plataforma TLS con GitOps](../assets/titulos/guia-proyecto-integrador-a-plataforma-tls-gitops.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 18 · OpenCost](18-opencost.md) · [Proyecto C · Thanos HA ➡️](proyecto-integrador-c-thanos-minio.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

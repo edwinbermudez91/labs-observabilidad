@@ -1,5 +1,7 @@
 # Proyecto integrador C · Alta disponibilidad e historial con Thanos
 
+![Proyecto integrador C · Alta disponibilidad e historial con Thanos](../assets/titulos/guia-proyecto-integrador-c-thanos-minio.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ Proyecto A · TLS + GitOps](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 

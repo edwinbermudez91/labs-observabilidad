@@ -1,5 +1,7 @@
 # 18. FinOps con OpenCost
 
+![18. FinOps con OpenCost](../assets/titulos/guia-18-opencost.svg)
+
 <!-- NAV:TOP -->
 > 🧭 **Navegación:** [🏠 Catálogo](../README.md#catlogo) · [⬅️ 17 · Pyroscope](17-pyroscope.md) · [Proyecto A · TLS + GitOps ➡️](proyecto-integrador-a-plataforma-tls-gitops.md) · [🩺 Diagnóstico](compatibilidad-y-diagnostico.md)
 
